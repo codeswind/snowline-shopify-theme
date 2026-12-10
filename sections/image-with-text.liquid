@@ -1,0 +1,89 @@
+<div class="section-scheme color-{{ section.settings.color_scheme }} full-width">
+<div class="image-with-text section-spacing {{ section.settings.layout }}">
+  <div class="image-with-text__media">
+    {%- if section.settings.image -%}
+      {{
+        section.settings.image
+        | image_url: width: 1600
+        | image_tag: widths: '600, 900, 1200, 1600', sizes: '(min-width: 990px) 50vw, 100vw', loading: 'lazy'
+      }}
+    {%- else -%}
+      {{ 'lifestyle-2' | placeholder_svg_tag: 'image-with-text__placeholder' }}
+    {%- endif -%}
+  </div>
+
+  <div class="image-with-text__content">
+    <h2>{{ section.settings.heading | escape }}</h2>
+    {%- if section.settings.text != blank -%}
+      <div class="rte">{{ section.settings.text }}</div>
+    {%- endif -%}
+    {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+      <a class="button button--outline" href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }}</a>
+    {%- endif -%}
+  </div>
+</div>
+</div>
+
+{% stylesheet %}
+  .image-with-text {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 990px) {
+    .image-with-text {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5rem;
+    }
+    .image-with-text--reverse .image-with-text__media {
+      order: 2;
+    }
+  }
+  .image-with-text__media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--color-muted);
+  }
+  .image-with-text__media img,
+  .image-with-text__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .image-with-text__content {
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+    max-width: 34rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.image_with_text",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-4" },
+    { "type": "image_picker", "id": "image", "label": "t:labels.image" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:labels.layout",
+      "options": [
+        { "value": "image-with-text--default", "label": "t:options.image_first" },
+        { "value": "image-with-text--reverse", "label": "t:options.text_first" }
+      ],
+      "default": "image-with-text--default"
+    },
+    { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "Waxed, tuned and ready" },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text",
+      "default": "<p>Every board leaves our shop with a hot wax and edge tune, so it rides fast out of the box. Subscribe to wax and we'll send a fresh bar before you run out.</p>"
+    },
+    { "type": "text", "id": "button_label", "label": "t:labels.button_label", "default": "Shop wax" },
+    { "type": "url", "id": "button_link", "label": "t:labels.button_link" }
+  ],
+  "presets": [{ "name": "t:general.image_with_text" }]
+}
+{% endschema %}

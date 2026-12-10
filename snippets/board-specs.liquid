@@ -1,0 +1,154 @@
+{% doc %}
+  Board spec sheet for the product page "Board specs" block.
+
+  Ability uses the trail-sign system riders already know from the mountain:
+  green circle (beginner), blue square (intermediate), black diamond
+  (advanced), double black diamond (expert). Flex is a 1–10 meter.
+
+  Every setting can be connected to a product metafield in the theme editor
+  (dynamic sources), so each board shows its own specs.
+
+  @param {object} block - The `specs` block from the product section
+
+  @example
+  {% render 'board-specs', block: block %}
+{% enddoc %}
+
+{%- liquid
+  assign ability = block.settings.ability | downcase | strip
+  assign flex = block.settings.flex | plus: 0
+-%}
+
+<div class="board-specs" {{ block.shopify_attributes }}>
+  <dl class="board-specs__list">
+    {%- if flex > 0 -%}
+      <div class="board-specs__row">
+        <dt>{{ 'products.specs.flex' | t }}</dt>
+        <dd>
+          <span
+            class="flex-meter"
+            role="meter"
+            aria-valuemin="1"
+            aria-valuemax="10"
+            aria-valuenow="{{ flex }}"
+            aria-label="{{ 'products.specs.flex_value' | t: value: flex }}"
+          >
+            {%- for i in (1..10) -%}
+              <span class="flex-meter__tick{% if i <= flex %} is-on{% endif %}"></span>
+            {%- endfor -%}
+          </span>
+          <span class="flex-meter__labels text-subtle" aria-hidden="true">
+            <span>{{ 'products.specs.soft' | t }}</span>
+            <span>{{ 'products.specs.stiff' | t }}</span>
+          </span>
+        </dd>
+      </div>
+    {%- endif -%}
+
+    {%- if ability != blank -%}
+      <div class="board-specs__row">
+        <dt>{{ 'products.specs.ability' | t }}</dt>
+        <dd class="board-specs__ability">
+          <span class="trail-sign trail-sign--{{ ability }}" aria-hidden="true">
+            {%- case ability -%}
+              {%- when 'beginner' -%}
+                <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#1F9D55"/></svg>
+              {%- when 'intermediate' -%}
+                <svg viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15" fill="#1D5FD1"/></svg>
+              {%- when 'advanced' -%}
+                <svg viewBox="0 0 20 20"><path d="M10 1.5 18.5 10 10 18.5 1.5 10z" fill="currentColor"/></svg>
+              {%- when 'expert' -%}
+                <svg viewBox="0 0 36 20"><path d="M10 1.5 18.5 10 10 18.5 1.5 10zM26 1.5 34.5 10 26 18.5 17.5 10z" fill="currentColor"/></svg>
+            {%- endcase -%}
+          </span>
+          {%- case ability -%}
+            {%- when 'beginner' -%}{{ 'products.specs.beginner' | t }}
+            {%- when 'intermediate' -%}{{ 'products.specs.intermediate' | t }}
+            {%- when 'advanced' -%}{{ 'products.specs.advanced' | t }}
+            {%- when 'expert' -%}{{ 'products.specs.expert' | t }}
+          {%- endcase -%}
+        </dd>
+      </div>
+    {%- endif -%}
+
+    {%- if block.settings.profile != blank -%}
+      <div class="board-specs__row">
+        <dt>{{ 'products.specs.profile' | t }}</dt>
+        <dd>{{ block.settings.profile | escape }}</dd>
+      </div>
+    {%- endif -%}
+    {%- if block.settings.terrain != blank -%}
+      <div class="board-specs__row">
+        <dt>{{ 'products.specs.terrain' | t }}</dt>
+        <dd>{{ block.settings.terrain | escape }}</dd>
+      </div>
+    {%- endif -%}
+    {%- if block.settings.shape != blank -%}
+      <div class="board-specs__row">
+        <dt>{{ 'products.specs.shape' | t }}</dt>
+        <dd>{{ block.settings.shape | escape }}</dd>
+      </div>
+    {%- endif -%}
+  </dl>
+</div>
+
+{% stylesheet %}
+  .board-specs__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    background: var(--color-border);
+    border: 1px solid var(--color-border);
+  }
+  .board-specs__row {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.85rem 1rem;
+    background: var(--color-background);
+  }
+  .board-specs__row:has(.flex-meter) {
+    grid-column: 1 / -1;
+  }
+  /* A lone last cell stretches to the row end instead of leaving a gap */
+  .board-specs__row:last-child {
+    grid-column-end: -1;
+  }
+  .board-specs__row dt {
+    font-size: 0.85rem;
+    color: var(--color-subtle);
+  }
+  .board-specs__row dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  .board-specs__ability {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .trail-sign svg {
+    height: 1.15rem;
+    width: auto;
+  }
+  .flex-meter {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+    margin-top: 0.3rem;
+  }
+  .flex-meter__tick {
+    height: 0.5rem;
+    background: var(--color-border);
+  }
+  .flex-meter__tick.is-on {
+    background: var(--color-foreground);
+  }
+  .flex-meter__labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+{% endstylesheet %}

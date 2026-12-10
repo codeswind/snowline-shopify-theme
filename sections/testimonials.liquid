@@ -1,0 +1,105 @@
+<div class="section-scheme color-{{ section.settings.color_scheme }} full-width">
+<div class="testimonials section-spacing">
+  <div class="section-header">
+    <h2>{{ section.settings.heading | escape }}</h2>
+  </div>
+
+  <ul class="testimonials__list" role="list">
+    {%- for block in section.blocks -%}
+      <li class="testimonial" {{ block.shopify_attributes }}>
+        <figure>
+          <blockquote class="testimonial__quote">{{ block.settings.quote }}</blockquote>
+          <figcaption class="testimonial__author">
+            <span class="h4">{{ block.settings.author | escape }}</span>
+            {%- if block.settings.detail != blank -%}
+              <span class="text-subtle">{{ block.settings.detail | escape }}</span>
+            {%- endif -%}
+          </figcaption>
+        </figure>
+      </li>
+    {%- endfor -%}
+  </ul>
+</div>
+</div>
+
+{% stylesheet %}
+  .testimonials__list {
+    display: grid;
+    gap: 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 750px) {
+    .testimonials__list {
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      gap: 3rem;
+    }
+  }
+  .testimonial figure {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--color-foreground);
+  }
+  .testimonial__quote {
+    font-size: 1.2rem;
+    line-height: 1.45;
+  }
+  .testimonial__author {
+    display: grid;
+    gap: 0.15rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.testimonials",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "Riders on their boards" }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "t:general.testimonial",
+      "settings": [
+        { "type": "richtext", "id": "quote", "label": "t:labels.quote", "default": "<p>Quote from a rider.</p>" },
+        { "type": "text", "id": "author", "label": "t:labels.author", "default": "Rider name" },
+        { "type": "text", "id": "detail", "label": "t:labels.detail", "default": "Board and home mountain" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.testimonials",
+      "blocks": [
+        {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>Edge hold on hardpack is the best I've had. Took it straight from the box to an icy morning and it bit every turn.</p>",
+            "author": "Priya S.",
+            "detail": "The Complete Snowboard, Ice"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>Ordered on Tuesday, riding it on Saturday. The wax subscription means I actually remember to wax now.</p>",
+            "author": "Marcus L.",
+            "detail": "Wax subscriber since 2024"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>Light enough to carry up the bootpack, stiff enough to trust on the way down.</p>",
+            "author": "Jonah K.",
+            "detail": "The Collection Snowboard, Oxygen"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

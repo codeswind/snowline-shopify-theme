@@ -1,0 +1,133 @@
+{% doc %}
+  Discount code field for the cart drawer and cart page. Applied codes are
+  read from `cart.discount_codes`; codes that don't apply to the current
+  cart are flagged so the shopper knows why nothing changed.
+  Behaviour lives in <cart-discount> (assets/theme.js).
+
+  @param {string} id_prefix - Unique prefix for the input id
+
+  @example
+  {% render 'cart-discount', id_prefix: 'Drawer' %}
+{% enddoc %}
+
+<cart-discount class="discount">
+  <details class="discount__details" {% if cart.discount_codes.size > 0 %}open{% endif %}>
+    <summary class="discount__summary">
+      {{- 'cart.discount.title' | t -}}
+      {%- render 'icon', name: 'chevron' -%}
+    </summary>
+    <form class="discount__form" novalidate>
+      <label class="visually-hidden" for="{{ id_prefix }}DiscountCode">{{ 'cart.discount.label' | t }}</label>
+      <input
+        id="{{ id_prefix }}DiscountCode"
+        class="field__input"
+        type="text"
+        name="discount"
+        autocomplete="off"
+        autocapitalize="characters"
+        placeholder="{{ 'cart.discount.label' | t }}"
+      >
+      <button type="submit" class="button button--outline">{{ 'cart.discount.apply' | t }}</button>
+    </form>
+    <p class="cart-error" role="alert" data-discount-error></p>
+
+    {%- if cart.discount_codes.size > 0 -%}
+      <ul class="discount__codes" role="list">
+        {%- for discount_code in cart.discount_codes -%}
+          <li class="discount__code{% unless discount_code.applicable %} is-invalid{% endunless %}">
+            <span class="chip">
+              <span data-code>{{ discount_code.code | escape }}</span>
+              <button type="button" class="discount__remove" data-remove-discount="{{ discount_code.code | escape }}" aria-label="{{ 'cart.discount.remove' | t: code: discount_code.code | escape }}">
+                {%- render 'icon', name: 'close' -%}
+              </button>
+            </span>
+            {%- unless discount_code.applicable -%}
+              <span class="discount__note">{{ 'cart.discount.not_applicable' | t }}</span>
+            {%- endunless -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </details>
+
+  <template data-code-template>
+    <li class="discount__code">
+      <span class="chip">
+        <span data-code></span>
+        <button type="button" class="discount__remove" data-remove-discount="" aria-label="{{ 'cart.discount.remove' | t: code: '__CODE__' }}">
+          {%- render 'icon', name: 'close' -%}
+        </button>
+      </span>
+      <span class="discount__note">{{ 'cart.discount.not_applicable' | t }}</span>
+    </li>
+  </template>
+</cart-discount>
+
+{% stylesheet %}
+  .discount[aria-busy='true'] {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .discount__summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+  }
+  .discount__summary::-webkit-details-marker {
+    display: none;
+  }
+  .discount__summary .icon {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.2s;
+  }
+  .discount__details[open] .discount__summary .icon {
+    transform: rotate(180deg);
+  }
+  .discount__form {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .discount__form .field__input {
+    flex: 1;
+    min-height: 2.75rem;
+  }
+  .discount__form .button {
+    min-height: 2.75rem;
+  }
+  .discount__codes {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0;
+    list-style: none;
+  }
+  .discount__code {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .discount__code.is-invalid .chip {
+    text-decoration: line-through;
+  }
+  .discount__note {
+    font-size: 0.85rem;
+    color: var(--color-accent);
+  }
+  .discount__remove {
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .discount__remove .icon {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+{% endstylesheet %}

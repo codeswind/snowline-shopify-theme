@@ -1,0 +1,457 @@
+{%- liquid
+  assign cart_drawer = false
+  if settings.cart_type == 'drawer'
+    unless template.name == 'cart'
+      assign cart_drawer = true
+    endunless
+  endif
+-%}
+
+{%- liquid
+  assign transparent = false
+  if section.settings.transparent_on_home and template.name == 'index'
+    assign transparent = true
+  endif
+-%}
+
+<header
+  class="site-header color-{{ section.settings.color_scheme }}{% if section.settings.sticky %} site-header--sticky{% endif %}{% if transparent %} site-header--transparent{% endif %} full-width"
+  style="--logo-width: {{ section.settings.logo_width }}px"
+  {% if section.settings.sticky or transparent %}data-scroll-header{% endif %}
+>
+  <div class="site-header__bar">
+    <button
+      type="button"
+      class="icon-button site-header__menu-toggle"
+      data-open-dialog="MenuDrawer"
+      aria-controls="MenuDrawer"
+      aria-expanded="false"
+      aria-label="{{ 'header.open_menu' | t }}"
+    >
+      {%- render 'icon', name: 'menu' -%}
+    </button>
+
+    <a class="site-header__logo" href="{{ routes.root_url }}">
+      {%- if section.settings.logo -%}
+        {{
+          section.settings.logo
+          | image_url: width: 400
+          | image_tag:
+            widths: '120, 200, 300, 400',
+            sizes: '200px',
+            loading: 'eager',
+            alt: shop.name,
+            style: 'width: var(--logo-width)'
+        }}
+      {%- else -%}
+        <span class="h3">{{ shop.name | escape }}</span>
+      {%- endif -%}
+    </a>
+
+    <nav class="site-header__nav" aria-label="{{ 'header.main_navigation' | t }}">
+      <ul class="site-nav" role="list">
+        {%- for link in section.settings.menu.links -%}
+          <li>
+            {%- if link.links.size > 0 -%}
+              <details class="site-nav__dropdown">
+                <summary class="site-nav__link{% if link.child_active or link.active %} is-active{% endif %}">
+                  {{- link.title | escape -}}
+                  {%- render 'icon', name: 'chevron' -%}
+                </summary>
+                <ul class="site-nav__submenu" role="list">
+                  {%- for child in link.links -%}
+                    <li>
+                      <a href="{{ child.url }}" {% if child.current %}aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </details>
+            {%- else -%}
+              <a
+                class="site-nav__link{% if link.active %} is-active{% endif %}"
+                href="{{ link.url }}"
+                {% if link.current %}aria-current="page"{% endif %}
+              >
+                {{- link.title | escape -}}
+              </a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    <div class="site-header__icons">
+      <button
+        type="button"
+        class="icon-button"
+        data-open-dialog="SearchModal"
+        aria-controls="SearchModal"
+        aria-expanded="false"
+        aria-label="{{ 'search.title' | t }}"
+      >
+        {%- render 'icon', name: 'search' -%}
+      </button>
+
+      {%- if shop.customer_accounts_enabled -%}
+        <a class="icon-button site-header__account" href="{{ routes.account_url }}" aria-label="{{ 'header.account' | t }}">
+          {%- render 'icon', name: 'account' -%}
+        </a>
+      {%- endif -%}
+
+      <a
+        class="icon-button site-header__cart"
+        href="{{ routes.cart_url }}"
+        {% if cart_drawer %}
+          data-open-dialog="CartDrawer"
+          aria-controls="CartDrawer"
+          aria-expanded="false"
+        {% endif %}
+        aria-label="{{ 'cart.title' | t }}"
+      >
+        {%- render 'icon', name: 'cart' -%}
+        <cart-count class="site-header__count" {% if cart.item_count == 0 %}hidden{% endif %} aria-live="polite">
+          {{- cart.item_count -}}
+        </cart-count>
+      </a>
+    </div>
+  </div>
+</header>
+
+{%- comment -%} Mobile menu drawer {%- endcomment -%}
+<dialog id="MenuDrawer" class="drawer drawer--left menu-drawer" aria-label="{{ 'header.main_navigation' | t }}" data-scroll-lock>
+  <div class="menu-drawer__header">
+    <span class="h3">{{ shop.name | escape }}</span>
+    <button type="button" class="icon-button" data-close-dialog aria-label="{{ 'accessibility.close' | t }}">
+      {%- render 'icon', name: 'close' -%}
+    </button>
+  </div>
+  <nav>
+    <ul class="menu-drawer__list" role="list">
+      {%- for link in section.settings.menu.links -%}
+        <li>
+          {%- if link.links.size > 0 -%}
+            <details>
+              <summary class="menu-drawer__link h3">
+                {{- link.title | escape -}}
+                {%- render 'icon', name: 'chevron' -%}
+              </summary>
+              <ul class="menu-drawer__sublist" role="list">
+                {%- for child in link.links -%}
+                  <li><a href="{{ child.url }}">{{ child.title | escape }}</a></li>
+                {%- endfor -%}
+              </ul>
+            </details>
+          {%- else -%}
+            <a class="menu-drawer__link h3" href="{{ link.url }}">{{ link.title | escape }}</a>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </nav>
+  {%- if shop.customer_accounts_enabled -%}
+    <a class="menu-drawer__account" href="{{ routes.account_url }}">{{ 'header.account' | t }}</a>
+  {%- endif -%}
+</dialog>
+
+{%- comment -%} Search modal with predictive results {%- endcomment -%}
+<dialog id="SearchModal" class="search-modal" aria-label="{{ 'search.title' | t }}" data-scroll-lock>
+  <predictive-search class="search-modal__inner">
+    <form action="{{ routes.search_url }}" method="get" role="search" class="search-modal__form">
+      <label class="visually-hidden" for="SearchModalInput">{{ 'search.placeholder' | t }}</label>
+      {%- render 'icon', name: 'search' -%}
+      <input
+        id="SearchModalInput"
+        type="search"
+        name="q"
+        placeholder="{{ 'search.placeholder' | t }}"
+        autocomplete="off"
+        autofocus
+      >
+      <input type="hidden" name="options[prefix]" value="last">
+      <button type="button" class="icon-button" data-close-dialog aria-label="{{ 'accessibility.close' | t }}">
+        {%- render 'icon', name: 'close' -%}
+      </button>
+    </form>
+    <div class="search-modal__results" data-predictive-results aria-live="polite"></div>
+  </predictive-search>
+</dialog>
+
+{% stylesheet %}
+  .site-header {
+    z-index: 20;
+    background: var(--color-background);
+    border-bottom: 1px solid var(--color-border);
+  }
+  /* Sticky must live on the section wrapper: its parent is <body>, so it can stick for the whole page. */
+  .header-wrapper:has(.site-header--sticky) {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .site-header {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .site-header--sticky.is-scrolled {
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-foreground) 8%, transparent);
+  }
+
+  /* Transparent over the homepage hero: the header wrapper pulls the next
+     section up underneath it, then turns solid once the page scrolls. */
+  .header-wrapper:has(.site-header--transparent) {
+    margin-bottom: -4.6rem;
+  }
+  .site-header--transparent:not(.is-scrolled):not(:has([open])):not(:focus-within) {
+    background: transparent;
+    border-color: transparent;
+    color: #ffffff;
+  }
+  .site-header--transparent:not(.is-scrolled):not(:has([open])):not(:focus-within) .site-nav__link.is-active {
+    box-shadow: inset 0 -2px 0 currentColor;
+  }
+  .site-header__bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    max-width: var(--page-width);
+    min-height: 4.5rem;
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+  }
+  .site-header__logo {
+    justify-self: center;
+    text-decoration: none;
+  }
+  .site-header__logo img {
+    max-width: var(--logo-width);
+  }
+  .site-header__nav {
+    display: none;
+  }
+  .site-header__icons {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+  }
+  .site-header__account {
+    display: none;
+  }
+  .site-header__cart {
+    position: relative;
+  }
+  .site-header__count {
+    position: absolute;
+    top: 0.2rem;
+    right: 0.1rem;
+    display: grid;
+    place-items: center;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding-inline: 0.25rem;
+    border-radius: 1rem;
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .site-header__count[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 990px) {
+    .site-header__bar {
+      grid-template-columns: auto 1fr auto;
+      gap: 3rem;
+    }
+    .site-header__menu-toggle {
+      display: none;
+    }
+    .site-header__logo {
+      justify-self: start;
+    }
+    .site-header__nav {
+      display: block;
+    }
+    .site-header__account {
+      display: inline-grid;
+    }
+  }
+
+  .site-nav {
+    display: flex;
+    gap: 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .site-nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-block: 0.5rem;
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: 1.2rem;
+    text-decoration: none;
+    cursor: pointer;
+    list-style: none;
+  }
+  .site-nav__link::-webkit-details-marker {
+    display: none;
+  }
+  .site-nav__link .icon {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.2s ease;
+  }
+  .site-nav__link.is-active {
+    box-shadow: inset 0 -2px 0 var(--color-accent);
+  }
+  .site-nav__dropdown {
+    position: relative;
+  }
+  .site-nav__dropdown[open] .icon {
+    transform: rotate(180deg);
+  }
+  .site-nav__submenu {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    left: -1rem;
+    min-width: 14rem;
+    padding: 0.75rem 0;
+    list-style: none;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+  }
+  .site-nav__submenu a {
+    display: block;
+    padding: 0.4rem 1rem;
+    text-decoration: none;
+  }
+  .site-nav__submenu a:hover {
+    background: var(--color-surface);
+  }
+
+  .menu-drawer {
+    width: min(22rem, 90vw);
+    padding: 1rem 1.5rem 2rem;
+  }
+  .menu-drawer__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .menu-drawer__list {
+    padding: 0;
+    list-style: none;
+  }
+  .menu-drawer__link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+    text-decoration: none;
+    cursor: pointer;
+    list-style: none;
+  }
+  .menu-drawer__link::-webkit-details-marker {
+    display: none;
+  }
+  .menu-drawer__sublist {
+    padding: 0.5rem 0 0.75rem 1rem;
+    list-style: none;
+  }
+  .menu-drawer__sublist a {
+    display: block;
+    padding-block: 0.4rem;
+  }
+  .menu-drawer__account {
+    display: inline-block;
+    margin-top: 2rem;
+  }
+
+  .search-modal {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-height: 85dvh;
+  }
+  .search-modal::backdrop {
+    background: color-mix(in srgb, var(--color-foreground) 45%, transparent);
+  }
+  .search-modal__inner {
+    display: block;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding: 1rem var(--page-margin) 2rem;
+  }
+  .search-modal__form {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom: 2px solid var(--color-foreground);
+  }
+  .search-modal__form input[type='search'] {
+    flex: 1;
+    min-height: 3.5rem;
+    border: 0;
+    background: none;
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+  }
+  .search-modal__form input[type='search']::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+  .search-modal__form input[type='search']:focus-visible {
+    outline: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.header",
+  "class": "header-wrapper",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "t:labels.logo"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 60,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "t:labels.logo_width",
+      "default": 140
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:labels.menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "t:labels.sticky_header",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_on_home",
+      "label": "t:labels.transparent_header",
+      "info": "t:info.transparent_header",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

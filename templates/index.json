@@ -1,0 +1,151 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-banner",
+      "blocks": {
+        "stat-snow": {
+          "type": "stat",
+          "settings": {
+            "label": "Fresh snow",
+            "value": "24",
+            "unit": "cm"
+          }
+        },
+        "stat-base": {
+          "type": "stat",
+          "settings": {
+            "label": "Base depth",
+            "value": "182",
+            "unit": "cm"
+          }
+        },
+        "stat-lifts": {
+          "type": "stat",
+          "settings": {
+            "label": "Lifts open",
+            "value": "14/16",
+            "unit": ""
+          }
+        },
+        "stat-temp": {
+          "type": "stat",
+          "settings": {
+            "label": "Summit",
+            "value": "−6",
+            "unit": "°C"
+          }
+        }
+      },
+      "block_order": [
+        "stat-snow",
+        "stat-base",
+        "stat-lifts",
+        "stat-temp"
+      ],
+      "settings": {
+        "heading": "Built for the first chair",
+        "text": "<p>Boards, wax and gear tested on real mountains. Free shipping over $150, free returns all season.</p>",
+        "button_label": "Shop boards",
+        "button_link": "shopify://collections/automated-collection",
+        "board_title": "On the mountain today",
+        "board_note": "Updated 7:00 am",
+        "color_scheme": "scheme-2",
+        "button_2_label": "Find your size",
+        "button_2_link": "/#board-finder",
+        "snowfall": true,
+        "snow_density": 70,
+        "height": 95,
+        "overlay": 60
+      }
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "This season's boards",
+        "collection": "automated-collection",
+        "products_to_show": 8,
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "show_view_all": true,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "categories": {
+      "type": "collection-list",
+      "settings": {
+        "heading": "Shop by category",
+        "collections": [
+          "automated-collection",
+          "hydrogen",
+          "frontpage"
+        ],
+        "color_scheme": "scheme-1"
+      }
+    },
+    "story": {
+      "type": "image-with-text",
+      "settings": {
+        "heading": "Waxed, tuned and ready",
+        "text": "<p>Every board leaves our shop with a hot wax and edge tune, so it rides fast out of the box. Subscribe to wax and we'll send a fresh bar before you run out.</p>",
+        "button_label": "Shop wax",
+        "button_link": "shopify://products/selling-plans-ski-wax",
+        "color_scheme": "scheme-4"
+      }
+    },
+    "reviews": {
+      "type": "testimonials",
+      "blocks": {
+        "review-1": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>Edge hold on hardpack is the best I've had. Took it straight from the box to an icy morning and it bit every turn.</p>",
+            "author": "Sample rider",
+            "detail": "The Complete Snowboard, Ice"
+          }
+        },
+        "review-2": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>Ordered on Tuesday, riding it on Saturday. The wax subscription means I actually remember to wax now.</p>",
+            "author": "Sample rider",
+            "detail": "Wax subscriber"
+          }
+        },
+        "review-3": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>Light enough to carry up the bootpack, stiff enough to trust on the way down.</p>",
+            "author": "Sample rider",
+            "detail": "The Collection Snowboard, Oxygen"
+          }
+        }
+      },
+      "block_order": [
+        "review-1",
+        "review-2",
+        "review-3"
+      ],
+      "settings": {
+        "heading": "Riders on their boards",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "finder": {
+      "type": "board-finder",
+      "settings": {
+        "color_scheme": "scheme-3",
+        "heading": "Find your board size",
+        "collection": "automated-collection",
+        "min_length": 135
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "featured",
+    "finder",
+    "categories",
+    "story",
+    "reviews"
+  ]
+}

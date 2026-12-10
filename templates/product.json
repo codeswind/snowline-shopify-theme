@@ -1,0 +1,56 @@
+{
+  "sections": {
+    "main": {
+      "type": "product",
+      "blocks": {
+        "specs": {
+          "type": "collapsible",
+          "settings": {
+            "heading": "Shipping and returns",
+            "content": "<p>Free shipping on orders over $150. Return any unridden board within 30 days for a full refund.</p>"
+          }
+        },
+        "care": {
+          "type": "collapsible",
+          "settings": {
+            "heading": "Wax and care",
+            "content": "<p>Hot wax every 4–6 days on snow. Dry the edges after each session and store the board out of direct sunlight.</p>"
+          }
+        },
+        "specs_sheet": {
+          "type": "specs",
+          "settings": {
+            "product_type": "snowboard",
+            "ability": "intermediate",
+            "flex": 6,
+            "profile": "Hybrid camber",
+            "terrain": "All-mountain",
+            "shape": "Directional twin"
+          }
+        }
+      },
+      "block_order": [
+        "specs_sheet",
+        "specs",
+        "care"
+      ],
+      "settings": {
+        "show_vendor": false,
+        "show_description": true,
+        "show_dynamic_checkout": true,
+        "show_sticky_bar": true
+      }
+    },
+    "recommendations": {
+      "type": "product-recommendations",
+      "settings": {
+        "heading": "Ride it with",
+        "limit": 4
+      }
+    }
+  },
+  "order": [
+    "main",
+    "recommendations"
+  ]
+}

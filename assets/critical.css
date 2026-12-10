@@ -1,0 +1,551 @@
+/** Critical CSS for the Snowline theme. Included on every page. */
+
+/* Reset — inspired by https://www.joshwcomeau.com/css/custom-css-reset/ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  font-family: var(--font-primary--family);
+  font-weight: var(--font-primary--weight);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+html:has(dialog[open][data-scroll-lock]) {
+  overflow: hidden;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+textarea,
+select {
+  border-radius: var(--style-border-radius-inputs);
+}
+
+select {
+  background-color: var(--color-background);
+}
+
+dialog {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+p:empty {
+  display: none;
+}
+
+/* Typography — condensed headings echo trail and lift signage */
+h1,
+h2,
+h3,
+.h1,
+.h2,
+.h3,
+.h4 {
+  font-family: var(--font-heading--family);
+  font-weight: var(--font-heading--weight);
+  font-style: var(--font-heading--style);
+  line-height: 0.95;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+h1,
+.h1 {
+  font-size: calc(clamp(2.75rem, 6vw, 5.5rem) * var(--heading-scale));
+}
+
+h2,
+.h2 {
+  font-size: calc(clamp(2rem, 4vw, 3.5rem) * var(--heading-scale));
+}
+
+h3,
+.h3 {
+  font-size: calc(clamp(1.5rem, 2.4vw, 2rem) * var(--heading-scale));
+}
+
+.h4 {
+  font-size: calc(1.35rem * var(--heading-scale));
+  line-height: 1.1;
+}
+
+.rte > * + * {
+  margin-top: 1em;
+}
+
+.rte ul,
+.rte ol {
+  padding-left: 1.2em;
+}
+
+.text-subtle {
+  color: var(--color-subtle);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link:focus {
+  position: fixed;
+  z-index: 100;
+  top: 0.5rem;
+  left: 0.5rem;
+  width: auto;
+  height: auto;
+  clip: auto;
+  padding: 0.75rem 1rem;
+  background: var(--color-foreground);
+  color: var(--color-background);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Buttons */
+.button {
+  --button-bg: var(--color-foreground);
+  --button-fg: var(--color-background);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--button-bg);
+  border-radius: var(--style-border-radius-inputs);
+  background: var(--button-bg);
+  color: var(--button-fg);
+  font-family: var(--font-heading--family);
+  font-weight: var(--font-heading--weight);
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.button:hover {
+  --button-bg: color-mix(in srgb, var(--color-foreground) 85%, var(--color-background));
+}
+
+.button--accent {
+  --button-bg: var(--color-accent);
+  --button-fg: var(--color-accent-contrast);
+}
+
+.button--accent:hover {
+  --button-bg: color-mix(in srgb, var(--color-accent) 88%, #000);
+}
+
+.button--outline {
+  background: transparent;
+  color: var(--button-bg);
+}
+
+.button--outline:hover {
+  --button-bg: var(--color-foreground);
+  background: var(--color-foreground);
+  color: var(--color-background);
+}
+
+.button--full {
+  width: 100%;
+}
+
+.button[disabled],
+.button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.icon-button svg,
+.icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+/* Form fields */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field__input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.field__input:focus-visible {
+  outline-offset: 0;
+}
+
+/* Section spacing — one place so sections don't fight over margins */
+.section-spacing {
+  padding-block: var(--section-padding, clamp(3rem, 7vw, 6rem));
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 2rem;
+}
+
+/* Product grid shared by collection, search, featured collection */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns-mobile, 2), minmax(0, 1fr));
+  gap: 2.5rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 750px) {
+  .product-grid {
+    grid-template-columns: repeat(var(--columns-desktop, 4), minmax(0, 1fr));
+    gap: 3rem 1.5rem;
+  }
+}
+
+/* Drawers (cart, mobile menu) share one dialog pattern */
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(28rem, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+}
+
+.drawer--left {
+  inset: 0 auto 0 0;
+  margin: 0 auto 0 0;
+}
+
+.drawer::backdrop {
+  background: color-mix(in srgb, var(--color-foreground) 45%, transparent);
+}
+
+.drawer[open] {
+  animation: drawer-in-right 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.drawer--left[open] {
+  animation-name: drawer-in-left;
+}
+
+@keyframes drawer-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes drawer-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-top: 3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pagination a,
+.pagination span {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding-inline: 0.5rem;
+  text-decoration: none;
+}
+
+.pagination [aria-current='page'] {
+  border-bottom: 2px solid var(--color-foreground);
+}
+
+/* Product photos usually have white backgrounds: multiply blends them into
+   the surface colour so cards don't show a white box. */
+.product-card__image,
+.product-media--image img,
+.collection-tile__media img,
+.cart-line__media img,
+.predictive__product img {
+  mix-blend-mode: var(--image-blend, multiply);
+}
+
+/* Full-bleed scheme background with content kept in the page grid */
+.section-scheme {
+  display: grid;
+  grid-template-columns: var(--content-grid);
+}
+.section-scheme > * {
+  grid-column: 2;
+}
+
+/* Color schemes: any element with a scheme class paints its own colors */
+[class*='color-scheme-'] {
+  background-color: var(--color-background);
+  background-image: var(--gradient-background);
+  color: var(--color-foreground);
+}
+
+
+
+/* Shared: quantity stepper (cart drawer, cart page, product form) */
+.quantity {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--style-border-radius-inputs);
+}
+.quantity .icon-button {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.quantity .icon-button svg {
+  width: 1rem;
+  height: 1rem;
+}
+.quantity input {
+  width: 2.5rem;
+  border: 0;
+  background: none;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+.quantity input::-webkit-inner-spin-button,
+.quantity input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+/* Shared: collection + search results layout, filter chips, empty states */
+.collection-layout {
+  display: grid;
+  gap: 2rem;
+  padding-bottom: 4rem;
+}
+@media (min-width: 990px) {
+  .collection-layout {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 3.5rem;
+  }
+}
+.collection-layout[aria-busy='true'] .collection-layout__results {
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+.collection-layout__meta {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+.chip .icon {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.collection-empty {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  padding-block: 3rem;
+}
+.cart-error {
+  color: var(--color-accent);
+  padding-block: 0.5rem;
+}
+
+/* Quick view dialog shell (content comes from sections/quick-view.liquid) */
+.quick-view {
+  width: min(60rem, calc(100vw - 2rem));
+  max-height: min(90dvh, 48rem);
+  padding: 0;
+  border: 0;
+  overflow: auto;
+}
+.quick-view::backdrop {
+  background: color-mix(in srgb, #13233a 50%, transparent);
+}
+.quick-view[open] {
+  animation: quick-view-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes quick-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.98);
+  }
+}
+.quick-view__close {
+  position: sticky;
+  top: 0.5rem;
+  float: right;
+  z-index: 2;
+  margin: 0.5rem 0.5rem -3.25rem 0;
+  background: var(--color-background);
+}
+
+/** Section layout utilities */
+
+/**
+ * A grid that enables both full-width and constrained layouts depending on
+ * the class of the child elements. Children are constrained to the central
+ * column by default; `.full-width` children span the entire viewport.
+ */
+.shopify-section {
+  --content-width: min(
+    calc(var(--page-width) - var(--page-margin) * 2),
+    calc(100% - var(--page-margin) * 2)
+  );
+  --content-margin: minmax(var(--page-margin), 1fr);
+  --content-grid: var(--content-margin) var(--content-width) var(--content-margin);
+
+  position: relative;
+  grid-template-columns: var(--content-grid);
+  display: grid;
+  width: 100%;
+}
+
+.shopify-section > * {
+  grid-column: 2;
+}
+
+.shopify-section > .full-width {
+  grid-column: 1 / -1;
+}

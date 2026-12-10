@@ -1,0 +1,67 @@
+{% doc %}
+  Renders a product or variant price, with compare-at ("was") price, a
+  "from" prefix for products whose variants differ in price, and the
+  selling plan (subscription) price when one is selected.
+
+  @param {object} product - The product
+  @param {object} [variant] - A specific variant; when omitted the product's price range is used
+  @param {object} [selling_plan_allocation] - The selected selling plan allocation, if any
+
+  @example
+  {% render 'price', product: product %}
+  {% render 'price', product: product, variant: product.selected_or_first_available_variant %}
+{% enddoc %}
+
+{%- liquid
+  if variant
+    assign price = variant.price
+    assign compare_at = variant.compare_at_price
+    if selling_plan_allocation
+      assign price = selling_plan_allocation.price
+      assign compare_at = selling_plan_allocation.compare_at_price
+    endif
+  else
+    assign price = product.price_min
+    assign compare_at = product.compare_at_price_min
+  endif
+
+  assign on_sale = false
+  if compare_at > price
+    assign on_sale = true
+  endif
+-%}
+
+<div class="price{% if on_sale %} price--sale{% endif %}">
+  {%- if on_sale -%}
+    <span class="visually-hidden">{{ 'products.price.sale' | t }}</span>
+  {%- endif -%}
+  <span class="price__current">
+    {%- if variant == blank and product.price_varies -%}
+      {%- assign price_money = price | money -%}
+      {{ 'products.price.from_html' | t: price: price_money }}
+    {%- else -%}
+      {{ price | money }}
+    {%- endif -%}
+  </span>
+  {%- if on_sale -%}
+    <span class="visually-hidden">{{ 'products.price.regular' | t }}</span>
+    <s class="price__compare">{{ compare_at | money }}</s>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .price--sale .price__current {
+    color: var(--color-accent);
+  }
+  .price__compare {
+    color: var(--color-subtle);
+    font-size: 0.9em;
+  }
+{% endstylesheet %}

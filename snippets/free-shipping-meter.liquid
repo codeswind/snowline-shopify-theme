@@ -1,0 +1,66 @@
+{% doc %}
+  Shows how far the cart is from the free-shipping threshold set in theme
+  settings (Theme settings → Cart). Renders nothing when the threshold is 0.
+
+  The threshold is entered in the store's currency; Liquid money values are
+  in cents, so it is multiplied by 100 before comparing with cart.total_price.
+
+  @param {object} cart - The cart object
+
+  @example
+  {% render 'free-shipping-meter', cart: cart %}
+{% enddoc %}
+
+{%- liquid
+  assign threshold = settings.free_shipping_threshold | times: 100
+  assign remaining = threshold | minus: cart.total_price
+  assign remaining_money = remaining | money
+  assign progress = 0
+  if threshold > 0
+    assign progress = cart.total_price | times: 100 | divided_by: threshold | at_most: 100
+  endif
+-%}
+
+{%- if threshold > 0 -%}
+<div class="shipping-meter" style="--progress: {{ progress }}%">
+  <p class="shipping-meter__label">
+    {%- if remaining > 0 -%}
+      {{ 'cart.free_shipping.remaining_html' | t: amount: remaining_money }}
+    {%- else -%}
+      {{ 'cart.free_shipping.unlocked' | t }}
+    {%- endif -%}
+  </p>
+  <div
+    class="shipping-meter__track"
+    role="progressbar"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="{{ progress }}"
+    aria-label="{{ 'cart.free_shipping.label' | t }}"
+  >
+    <span class="shipping-meter__fill"></span>
+  </div>
+</div>
+{%- endif -%}
+
+{% stylesheet %}
+  .shipping-meter {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .shipping-meter__label {
+    font-size: 0.95rem;
+  }
+  .shipping-meter__track {
+    height: 4px;
+    background: var(--color-border);
+    overflow: hidden;
+  }
+  .shipping-meter__fill {
+    display: block;
+    height: 100%;
+    width: var(--progress);
+    background: var(--color-accent);
+    transition: width 0.4s ease;
+  }
+{% endstylesheet %}

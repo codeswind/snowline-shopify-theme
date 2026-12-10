@@ -1,0 +1,481 @@
+{%- liquid
+  assign stat_blocks = section.blocks | where: 'type', 'stat'
+-%}
+
+<section
+  class="hero color-{{ section.settings.color_scheme }} full-width"
+  aria-labelledby="HeroHeading-{{ section.id }}"
+  style="--hero-height: {{ section.settings.height }}svh; --overlay: {{ section.settings.overlay }}%"
+>
+  <div class="hero__media">
+    {%- if section.settings.image -%}
+      {{
+        section.settings.image
+        | image_url: width: 3000
+        | image_tag:
+          widths: '750, 1100, 1500, 2000, 3000',
+          sizes: '100vw',
+          loading: 'eager',
+          fetchpriority: 'high',
+          class: 'hero__image',
+          style: section.settings.image_position
+      }}
+    {%- else -%}
+      {%- comment -%} Fallback: layered ridgeline, so the hero never looks empty {%- endcomment -%}
+      <svg class="hero__ridges" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="HeroSky-{{ section.id }}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color: var(--color-background)"/>
+            <stop offset="1" style="stop-color: color-mix(in srgb, var(--color-background) 70%, var(--color-muted))"/>
+          </linearGradient>
+        </defs>
+        <rect width="1600" height="800" fill="url(#HeroSky-{{ section.id }})"/>
+        <path class="hero__ridge hero__ridge--far" d="M0 420 L180 300 L300 360 L470 210 L640 340 L780 260 L960 380 L1120 230 L1300 330 L1460 250 L1600 320 V800 H0Z"/>
+        <path class="hero__ridge hero__ridge--mid" d="M0 520 L140 450 L320 540 L520 380 L700 500 L860 430 L1060 540 L1240 420 L1420 500 L1600 440 V800 H0Z"/>
+        <path class="hero__ridge hero__ridge--near" d="M0 640 L220 560 L420 650 L640 540 L820 620 L1020 560 L1240 660 L1420 590 L1600 640 V800 H0Z"/>
+        <path class="hero__snowcap" d="M520 380 L566 404 L545 408 L530 420 L512 404 L494 410Z M1240 420 L1282 442 L1258 446 L1244 458 L1226 444 L1206 448Z M470 210 L512 240 L492 243 L478 256 L462 240 L440 246Z M1120 230 L1158 258 L1138 260 L1124 272 L1108 258 L1090 262Z"/>
+      </svg>
+    {%- endif -%}
+
+    {%- if section.settings.snowfall -%}
+      <snow-fall class="hero__snow" data-density="{{ section.settings.snow_density }}" aria-hidden="true">
+        <canvas></canvas>
+      </snow-fall>
+    {%- endif -%}
+  </div>
+
+  <div class="hero__layout">
+    <div class="hero__copy">
+      <h1 id="HeroHeading-{{ section.id }}" class="hero__heading hero__reveal" style="--delay: 0s">
+        {{- section.settings.heading | escape -}}
+      </h1>
+      {%- if section.settings.text != blank -%}
+        <div class="hero__text rte hero__reveal" style="--delay: 0.12s">{{ section.settings.text }}</div>
+      {%- endif -%}
+      <div class="hero__actions hero__reveal" style="--delay: 0.22s">
+        {%- if section.settings.button_label != blank -%}
+          <a href="{{ section.settings.button_link | default: routes.all_products_collection_url }}" class="button button--accent">
+            {{- section.settings.button_label | escape -}}
+          </a>
+        {%- endif -%}
+        {%- if section.settings.button_2_label != blank and section.settings.button_2_link != blank -%}
+          <a href="{{ section.settings.button_2_link }}" class="button button--outline hero__secondary">
+            {{- section.settings.button_2_label | escape -}}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- if stat_blocks.size > 0 -%}
+      <aside class="conditions hero__reveal" style="--delay: 0.35s" aria-labelledby="ConditionsHeading-{{ section.id }}">
+        <div class="conditions__header">
+          <h2 id="ConditionsHeading-{{ section.id }}" class="conditions__title">
+            <span class="conditions__live" aria-hidden="true"></span>
+            {{ section.settings.board_title | escape }}
+          </h2>
+          {%- if section.settings.board_note != blank -%}
+            <p class="conditions__note">{{ section.settings.board_note | escape }}</p>
+          {%- endif -%}
+        </div>
+        <dl class="conditions__list">
+          {%- for block in stat_blocks -%}
+            <div class="conditions__row" {{ block.shopify_attributes }}>
+              <dt>{{ block.settings.label | escape }}</dt>
+              <dd>
+                <count-up class="conditions__value" data-value="{{ block.settings.value | escape }}">
+                  {{- block.settings.value | escape -}}
+                </count-up>
+                {%- if block.settings.unit != blank -%}
+                  <span class="conditions__unit">{{ block.settings.unit | escape }}</span>
+                {%- endif -%}
+              </dd>
+            </div>
+          {%- endfor -%}
+        </dl>
+      </aside>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .hero {
+    position: relative;
+    display: grid;
+    min-height: min(56rem, var(--hero-height, 92svh));
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .hero__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: hero-settle 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes hero-settle {
+    from {
+      transform: scale(1.06);
+    }
+  }
+  .hero__ridges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* Atmospheric perspective: the farther the ridge, the lighter and hazier */
+  .hero__ridge--far {
+    fill: color-mix(in srgb, var(--color-muted) 55%, #a9c2d8);
+    opacity: 0.55;
+  }
+  .hero__ridge--mid {
+    fill: color-mix(in srgb, var(--color-muted) 75%, #7f9bb8);
+  }
+  .hero__ridge--near {
+    fill: color-mix(in srgb, var(--color-background) 85%, #000);
+  }
+  .hero__snowcap {
+    fill: var(--color-foreground);
+    opacity: 0.9;
+  }
+  /* Darken the bottom for legible text over any photo */
+  .hero__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, #0b1626 var(--overlay, 60%), transparent) 0%,
+      transparent 60%
+    );
+  }
+  .hero__snow {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .hero__snow canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero__layout {
+    position: relative;
+    display: grid;
+    align-items: end;
+    gap: 2.5rem;
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding: 9rem var(--page-margin) clamp(2rem, 5vw, 4rem);
+    color: #fff;
+  }
+  @media (min-width: 990px) {
+    .hero__layout {
+      grid-template-columns: minmax(0, 1fr) 25rem;
+      gap: 4rem;
+    }
+  }
+  .hero__copy {
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+    max-width: 48rem;
+  }
+  .hero__heading {
+    font-size: calc(clamp(3.5rem, 9.5vw, 9rem) * var(--heading-scale));
+    line-height: 0.84;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 30px rgb(0 0 0 / 0.15);
+  }
+  .hero__text {
+    max-width: 34rem;
+    font-size: 1.15rem;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .hero__secondary {
+    --button-bg: #fff;
+    border-color: color-mix(in srgb, #fff 60%, transparent);
+  }
+  .hero__secondary:hover {
+    --button-bg: #fff;
+    background: #fff;
+    color: #13233a;
+  }
+
+  /* One orchestrated load sequence: copy, then the board */
+  .hero__reveal {
+    animation: hero-reveal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: var(--delay, 0s);
+  }
+  @keyframes hero-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+      filter: blur(6px);
+    }
+  }
+
+  /* Conditions board — resort-style snow report */
+  .conditions {
+    padding: 1.5rem 1.5rem 0.5rem;
+    background: color-mix(in srgb, #0b1626 72%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    color: #fff;
+    border-top: 4px solid var(--color-accent);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.45);
+  }
+  .conditions__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+  }
+  .conditions__title {
+    display: flex;
+    white-space: nowrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.4rem;
+  }
+  .conditions__live {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #3ddc84;
+    box-shadow: 0 0 0 0 rgb(61 220 132 / 0.6);
+    animation: live-pulse 2.4s ease-out infinite;
+  }
+  @keyframes live-pulse {
+    70% {
+      box-shadow: 0 0 0 0.5rem rgb(61 220 132 / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgb(61 220 132 / 0);
+    }
+  }
+  .conditions__note {
+    font-size: 0.85rem;
+    opacity: 0.7;
+  }
+  .conditions__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+  }
+  .conditions__row dt {
+    opacity: 0.8;
+  }
+  .conditions__row dd {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    margin: 0;
+  }
+  .conditions__value {
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: 2.25rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .conditions__unit {
+    font-size: 0.9rem;
+    opacity: 0.75;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  /**
+   * <snow-fall>: lightweight canvas snowfall. Pauses when the hero is
+   * off-screen or the tab is hidden, scales to devicePixelRatio, and never
+   * runs for visitors who prefer reduced motion.
+   */
+  class SnowFall extends HTMLElement {
+    connectedCallback() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      this.canvas = this.querySelector('canvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.density = Number(this.dataset.density || 60);
+      this.running = false;
+      this.resize = this.resize.bind(this);
+      this.tick = this.tick.bind(this);
+
+      this.resizeObserver = new ResizeObserver(this.resize);
+      this.resizeObserver.observe(this);
+      this.visibility = new IntersectionObserver(([entry]) => {
+        entry.isIntersecting ? this.start() : this.stop();
+      });
+      this.visibility.observe(this);
+    }
+
+    disconnectedCallback() {
+      this.stop();
+      this.resizeObserver?.disconnect();
+      this.visibility?.disconnect();
+    }
+
+    resize() {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const { width, height } = this.getBoundingClientRect();
+      this.width = width;
+      this.height = height;
+      this.canvas.width = width * ratio;
+      this.canvas.height = height * ratio;
+      this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const count = Math.round((width / 1440) * this.density) + 10;
+      this.flakes = Array.from({ length: count }, () => this.makeFlake(true));
+    }
+
+    makeFlake(anywhere = false) {
+      const depth = Math.random(); // 0 = far, 1 = near (bigger, faster)
+      return {
+        x: Math.random() * this.width,
+        y: anywhere ? Math.random() * this.height : -10,
+        r: 0.6 + depth * 2.2,
+        speed: 0.25 + depth * 0.9,
+        drift: Math.random() * Math.PI * 2,
+        alpha: 0.35 + depth * 0.5,
+      };
+    }
+
+    start() {
+      if (this.running || !this.flakes) return;
+      this.running = true;
+      this.frame = requestAnimationFrame(this.tick);
+    }
+
+    stop() {
+      this.running = false;
+      cancelAnimationFrame(this.frame);
+    }
+
+    tick(time) {
+      if (!this.running) return;
+      const { ctx } = this;
+      ctx.clearRect(0, 0, this.width, this.height);
+      ctx.fillStyle = '#ffffff';
+      for (const flake of this.flakes) {
+        flake.y += flake.speed;
+        flake.x += Math.sin(time / 2400 + flake.drift) * 0.35;
+        if (flake.y > this.height + 5) Object.assign(flake, this.makeFlake());
+        ctx.globalAlpha = flake.alpha;
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      this.frame = requestAnimationFrame(this.tick);
+    }
+  }
+  if (!customElements.get('snow-fall')) customElements.define('snow-fall', SnowFall);
+
+  /**
+   * <count-up>: animates the leading number of its value ("24", "−6",
+   * "14/16") from 0 once it scrolls into view. Non-numeric values and
+   * reduced-motion visitors get the final text immediately.
+   */
+  class CountUp extends HTMLElement {
+    connectedCallback() {
+      const raw = this.dataset.value || '';
+      const match = raw.match(/^([−-]?)(\d+(?:\.\d+)?)(.*)$/);
+      if (!match || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const [, sign, number, rest] = match;
+      const target = parseFloat(number);
+      const decimals = (number.split('.')[1] || '').length;
+      this.textContent = `${sign}${(0).toFixed(decimals)}${rest}`;
+
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        const start = performance.now();
+        const duration = 1400;
+        const step = (now) => {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 4);
+          this.textContent = `${sign}${(target * eased).toFixed(decimals)}${rest}`;
+          if (progress < 1) requestAnimationFrame(step);
+        };
+        setTimeout(() => requestAnimationFrame(step), 450);
+      });
+      observer.observe(this);
+    }
+  }
+  if (!customElements.get('count-up')) customElements.define('count-up', CountUp);
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.hero",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-2" },
+    { "type": "image_picker", "id": "image", "label": "t:labels.image" },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:labels.image_position",
+      "options": [
+        { "value": "object-position: center top", "label": "t:options.position.top" },
+        { "value": "object-position: center", "label": "t:options.position.center" },
+        { "value": "object-position: center bottom", "label": "t:options.position.bottom" }
+      ],
+      "default": "object-position: center"
+    },
+    { "type": "range", "id": "height", "label": "t:labels.height", "min": 60, "max": 100, "step": 5, "unit": "%", "default": 95 },
+    { "type": "range", "id": "overlay", "label": "t:labels.overlay", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 60 },
+    { "type": "checkbox", "id": "snowfall", "label": "t:labels.snowfall", "default": true },
+    { "type": "range", "id": "snow_density", "label": "t:labels.snow_density", "min": 20, "max": 160, "step": 10, "default": 70 },
+    { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "Built for the first chair" },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text",
+      "default": "<p>Boards, wax and gear tested on real mountains. Free shipping over $150, free returns all season.</p>"
+    },
+    { "type": "text", "id": "button_label", "label": "t:labels.button_label", "default": "Shop boards" },
+    { "type": "url", "id": "button_link", "label": "t:labels.button_link" },
+    { "type": "text", "id": "button_2_label", "label": "t:labels.button_2_label", "default": "Find your size" },
+    { "type": "url", "id": "button_2_link", "label": "t:labels.button_2_link" },
+    { "type": "header", "content": "t:general.conditions_board" },
+    { "type": "text", "id": "board_title", "label": "t:labels.heading", "default": "On the mountain today" },
+    { "type": "text", "id": "board_note", "label": "t:labels.board_note", "default": "Updated 7:00 am" }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "t:general.stat",
+      "settings": [
+        { "type": "text", "id": "label", "label": "t:labels.label", "default": "Fresh snow" },
+        { "type": "text", "id": "value", "label": "t:labels.value", "default": "24" },
+        { "type": "text", "id": "unit", "label": "t:labels.unit", "default": "cm" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.hero",
+      "blocks": [
+        { "type": "stat", "settings": { "label": "Fresh snow", "value": "24", "unit": "cm" } },
+        { "type": "stat", "settings": { "label": "Base depth", "value": "182", "unit": "cm" } },
+        { "type": "stat", "settings": { "label": "Lifts open", "value": "14/16", "unit": "" } },
+        { "type": "stat", "settings": { "label": "Summit", "value": "−6", "unit": "°C" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

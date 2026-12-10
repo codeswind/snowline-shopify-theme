@@ -1,0 +1,84 @@
+{
+  "current": {
+    "color_schemes": {
+      "scheme-1": {
+        "settings": {
+          "background": "#F3F6F8",
+          "foreground": "#13233A",
+          "accent": "#F04E23",
+          "accent_contrast": "#FFFFFF",
+          "muted": "#BFD8E6"
+        }
+      },
+      "scheme-2": {
+        "settings": {
+          "background": "#13233A",
+          "foreground": "#F3F6F8",
+          "accent": "#F04E23",
+          "accent_contrast": "#FFFFFF",
+          "muted": "#2B4262"
+        }
+      },
+      "scheme-3": {
+        "settings": {
+          "background": "#D7E7F0",
+          "foreground": "#13233A",
+          "accent": "#F04E23",
+          "accent_contrast": "#FFFFFF",
+          "muted": "#F3F6F8"
+        }
+      },
+      "scheme-4": {
+        "settings": {
+          "background": "#FFFFFF",
+          "foreground": "#13233A",
+          "accent": "#13233A",
+          "accent_contrast": "#FFFFFF",
+          "muted": "#E8EEF2"
+        }
+      }
+    }
+  },
+  "presets": {
+    "Default": {
+      "color_schemes": {
+        "scheme-1": {
+          "settings": {
+            "background": "#F3F6F8",
+            "foreground": "#13233A",
+            "accent": "#F04E23",
+            "accent_contrast": "#FFFFFF",
+            "muted": "#BFD8E6"
+          }
+        },
+        "scheme-2": {
+          "settings": {
+            "background": "#13233A",
+            "foreground": "#F3F6F8",
+            "accent": "#F04E23",
+            "accent_contrast": "#FFFFFF",
+            "muted": "#2B4262"
+          }
+        },
+        "scheme-3": {
+          "settings": {
+            "background": "#D7E7F0",
+            "foreground": "#13233A",
+            "accent": "#F04E23",
+            "accent_contrast": "#FFFFFF",
+            "muted": "#F3F6F8"
+          }
+        },
+        "scheme-4": {
+          "settings": {
+            "background": "#FFFFFF",
+            "foreground": "#13233A",
+            "accent": "#13233A",
+            "accent_contrast": "#FFFFFF",
+            "muted": "#E8EEF2"
+          }
+        }
+      }
+    }
+  }
+}

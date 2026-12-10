@@ -1,0 +1,63 @@
+{% doc %}
+  Renders one product media item: image, Shopify-hosted video, external
+  video (YouTube/Vimeo) or 3D model.
+
+  @param {object} media - The product media object
+  @param {boolean} [eager] - Load eagerly (use for the first, above-the-fold item)
+  @param {boolean} [transition] - Name the image `product-image` so it morphs from the clicked product card (View Transitions)
+
+  @example
+  {% render 'product-media', media: product.featured_media, eager: true %}
+{% enddoc %}
+
+{%- liquid
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+  assign view_transition = ''
+  if transition
+    assign view_transition = 'view-transition-name: product-image'
+  endif
+-%}
+
+<div class="product-media product-media--{{ media.media_type }}">
+  {%- case media.media_type -%}
+    {%- when 'image' -%}
+      {{
+        media
+        | image_url: width: 1800
+        | image_tag:
+          widths: '500, 750, 1000, 1400, 1800',
+          sizes: '(min-width: 990px) 58vw, 90vw',
+          loading: loading,
+          style: view_transition
+      }}
+    {%- when 'video' -%}
+      {{ media | video_tag: controls: true, playsinline: true, preload: 'metadata', image_size: '1400x' }}
+    {%- when 'external_video' -%}
+      {{ media | external_video_tag: loading: 'lazy' }}
+    {%- when 'model' -%}
+      {{ media | model_viewer_tag: image_size: '1400x', reveal: 'interaction', toggleable: true }}
+  {%- endcase -%}
+</div>
+
+{% stylesheet %}
+  .product-media {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+  }
+  .product-media img,
+  .product-media video,
+  .product-media iframe,
+  .product-media model-viewer {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .product-media--image img {
+    padding: 4%;
+    mix-blend-mode: var(--image-blend, multiply);
+  }
+{% endstylesheet %}

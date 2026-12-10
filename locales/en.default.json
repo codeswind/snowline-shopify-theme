@@ -1,0 +1,183 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "This trail doesn't go anywhere. The page you're looking for was moved or never existed.",
+    "back_to_shopping": "Back to the shop"
+  },
+  "accessibility": {
+    "skip_to_content": "Skip to content",
+    "close": "Close"
+  },
+  "blog": {
+    "article_comments": "Comments",
+    "article_metadata_html": "{{ date }} by {{ author }}",
+    "comment_form_body": "Comment",
+    "comment_form_email": "Email",
+    "comment_form_name": "Name",
+    "comment_form_submit": "Post comment",
+    "comment_form_title": "Add a comment"
+  },
+  "cart": {
+    "title": "Your cart",
+    "checkout": "Check out",
+    "continue_shopping": "Continue shopping",
+    "empty": "Your cart is empty",
+    "remove": "Remove",
+    "update": "Update",
+    "subtotal": "Subtotal",
+    "taxes_note": "Taxes and shipping are calculated at checkout.",
+    "view_cart": "View cart",
+    "note": "Order note",
+    "quantity_for": "Quantity for {{ title }}",
+    "increase": "Increase quantity for {{ title }}",
+    "decrease": "Decrease quantity for {{ title }}",
+    "free_shipping": {
+      "label": "Progress toward free shipping",
+      "remaining_html": "You're <strong>{{ amount }}</strong> away from free shipping",
+      "unlocked": "Your order ships free"
+    },
+    "error": "Something went wrong. Refresh the page and try again.",
+    "upsell_title": "Complete your setup",
+    "upsell_add": "Add",
+    "discount": {
+      "title": "Discount code",
+      "label": "Discount code",
+      "apply": "Apply",
+      "remove": "Remove discount {{ code }}",
+      "not_applicable": "This code doesn't apply to the items in your cart"
+    }
+  },
+  "collections": {
+    "title": "Collections",
+    "view_all": "View all",
+    "empty": "No products match these filters",
+    "placeholder_title": "Collection name",
+    "product_count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    }
+  },
+  "customers": {
+    "login": {
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "title": "Login"
+    }
+  },
+  "facets": {
+    "filter_and_sort": "Filter and sort",
+    "sort_by": "Sort by",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply filters",
+    "remove": "Remove filter",
+    "clear_all": "Clear all filters"
+  },
+  "footer": {
+    "country": "Country or region"
+  },
+  "gift_card": {
+    "add_to_apple_wallet": "Add to Apple Wallet",
+    "card": "Gift card",
+    "expired": "This gift card has expired",
+    "expires_on": "Expires on {{ expires_on }}",
+    "use_at_checkout": "Use this gift card at checkout"
+  },
+  "header": {
+    "account": "Account",
+    "main_navigation": "Main navigation",
+    "open_menu": "Open menu"
+  },
+  "newsletter": {
+    "email": "Email address",
+    "subscribe": "Subscribe",
+    "success": "You're on the list. Watch your inbox for the next drop."
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{ number }}"
+  },
+  "password": {
+    "title": "This shop is private",
+    "password": "Password",
+    "enter": "Enter"
+  },
+  "products": {
+    "add_to_cart": "Add to cart",
+    "sold_out": "Sold out",
+    "unavailable": "Unavailable",
+    "gallery": "Product images",
+    "quantity": "Quantity",
+    "increase_quantity": "Increase quantity",
+    "decrease_quantity": "Decrease quantity",
+    "purchase_options": "Purchase options",
+    "one_time_purchase": "One-time purchase",
+    "taxes_included": "Taxes included. Shipping calculated at checkout.",
+    "taxes_excluded": "Shipping and taxes calculated at checkout.",
+    "placeholder_title": "Product name",
+    "price": {
+      "sale": "Sale",
+      "regular": "Regular price",
+      "from_html": "From {{ price }}"
+    },
+    "quick_view": "Quick view",
+    "quick_add": "Add",
+    "quick_add_named": "Add {{ title }} to cart",
+    "choose_options": "Choose",
+    "choose_options_named": "Choose options for {{ title }}",
+    "view_details": "View full details",
+    "zoom": "Open image in full screen",
+    "zoom_hint": "Click the image to zoom. Swipe or scroll for more.",
+    "colors_count": {
+      "one": "{{ count }} colour",
+      "other": "{{ count }} colours"
+    },
+    "specs": {
+      "ability": "Ability level",
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "expert": "Expert",
+      "flex": "Flex",
+      "flex_value": "Flex {{ value }} out of 10",
+      "soft": "Soft",
+      "stiff": "Stiff",
+      "profile": "Profile",
+      "terrain": "Terrain",
+      "shape": "Shape"
+    }
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search boards, wax and gear",
+    "submit": "Search",
+    "suggestions": "Suggestions",
+    "products": "Products",
+    "view_all": "See all results for “{{ terms }}”",
+    "empty_help": "Check the spelling or try a broader term, like “board” or “wax”.",
+    "no_results_html": "No results for “{{ terms }}”",
+    "results_for_html": {
+      "one": "{{ count }} result for “{{ terms }}”",
+      "other": "{{ count }} results for “{{ terms }}”"
+    }
+  },
+  "finder": {
+    "height": "Your height",
+    "weight": "Your weight",
+    "style": "How you ride",
+    "styles": {
+      "park": "Park and jibs",
+      "all_mountain": "All-mountain",
+      "powder": "Powder and freeride"
+    },
+    "ability": "Your level",
+    "result_label": "Your board length",
+    "shop": "Shop boards",
+    "why_shorter_html": "You're lighter than average for your height, so a slightly shorter board will flex and turn more easily.",
+    "why_longer_html": "You're heavier than average for your height, so a slightly longer board gives more stability and edge hold.",
+    "why_balanced_html": "Your height and weight are balanced, so this range is set by how you ride and your level."
+  }
+}

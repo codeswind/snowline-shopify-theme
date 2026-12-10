@@ -1,0 +1,89 @@
+{% comment %}
+  Not placed on any template. Rendered by
+  /recommendations/products?product_id=…&section_id=cart-upsell&intent=…
+  and inserted into the cart drawer by <cart-upsell> (assets/theme.js),
+  which also removes products that are already in the cart.
+{% endcomment %}
+
+{%- if recommendations.performed and recommendations.products_count > 0 -%}
+  <div class="upsell" data-upsell>
+    <h3 class="upsell__title h4">{{ 'cart.upsell_title' | t }}</h3>
+    <ul class="upsell__list" role="list">
+      {%- for product in recommendations.products -%}
+        {%- if product.available -%}
+          <li class="upsell__item" data-upsell-product="{{ product.id }}">
+            <a class="upsell__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+              {{ product.featured_image | image_url: width: 200 | image_tag: loading: 'lazy', alt: '' }}
+            </a>
+            <div class="upsell__info">
+              <a class="upsell__name" href="{{ product.url }}">{{ product.title | escape }}</a>
+              {% render 'price', product: product %}
+            </div>
+            {%- if product.has_only_default_variant and product.selling_plan_groups.size == 0 -%}
+              {%- form 'product', product, data-ajax-cart: 'true', class: 'upsell__form' -%}
+                <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                <button type="submit" class="button button--outline upsell__add" aria-label="{{ 'products.quick_add_named' | t: title: product.title | escape }}">
+                  {{- 'cart.upsell_add' | t -}}
+                </button>
+                <p class="visually-hidden" role="alert" data-product-error hidden></p>
+              {%- endform -%}
+            {%- else -%}
+              <button type="button" class="button button--outline upsell__add" data-quick-view="{{ product.url }}" aria-label="{{ 'products.choose_options_named' | t: title: product.title | escape }}">
+                {{- 'cart.upsell_add' | t -}}
+              </button>
+            {%- endif -%}
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .upsell {
+    padding-block: 1.25rem 0.5rem;
+  }
+  .upsell__title {
+    margin-bottom: 0.75rem;
+  }
+  .upsell__list {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+  .upsell__item {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.6rem;
+    background: var(--color-surface);
+  }
+  .upsell__media img {
+    aspect-ratio: 1;
+    object-fit: contain;
+    mix-blend-mode: var(--image-blend, multiply);
+  }
+  .upsell__info {
+    display: grid;
+    gap: 0.1rem;
+    font-size: 0.92rem;
+  }
+  .upsell__name {
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .upsell__add {
+    min-height: 2.25rem;
+    padding: 0.3rem 0.9rem;
+    font-size: 1rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.cart_upsell",
+  "settings": []
+}
+{% endschema %}

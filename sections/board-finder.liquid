@@ -1,0 +1,380 @@
+{% comment %}
+  Board size finder: an interactive calculator that recommends a board
+  length range from the rider's height, weight, riding style and ability.
+  Everything runs client-side in <board-finder>; the form also works as a
+  plain set of inputs, and the result is announced to screen readers.
+{% endcomment %}
+
+<div class="finder color-{{ section.settings.color_scheme }} full-width" id="board-finder">
+  <div class="finder__inner section-spacing">
+    <div class="finder__intro">
+      <h2>{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}
+        <div class="rte">{{ section.settings.text }}</div>
+      {%- endif -%}
+    </div>
+
+    <board-finder class="finder__tool" data-min="{{ section.settings.min_length }}">
+      <form class="finder__form" onsubmit="return false">
+        <div class="finder__field">
+          <label for="FinderHeight-{{ section.id }}">{{ 'finder.height' | t }}</label>
+          <output class="finder__readout" for="FinderHeight-{{ section.id }}" data-readout="height">175 cm</output>
+          <input id="FinderHeight-{{ section.id }}" type="range" name="height" min="140" max="205" value="175" step="1">
+        </div>
+
+        <div class="finder__field">
+          <label for="FinderWeight-{{ section.id }}">{{ 'finder.weight' | t }}</label>
+          <output class="finder__readout" for="FinderWeight-{{ section.id }}" data-readout="weight">72 kg</output>
+          <input id="FinderWeight-{{ section.id }}" type="range" name="weight" min="35" max="130" value="72" step="1">
+        </div>
+
+        <fieldset class="finder__choices">
+          <legend>{{ 'finder.style' | t }}</legend>
+          {%- assign styles = 'park,all_mountain,powder' | split: ',' -%}
+          {%- for style in styles -%}
+            <label class="finder__chip">
+              <input type="radio" name="style" value="{{ style }}" {% if style == 'all_mountain' %}checked{% endif %}>
+              <span>
+                {%- case style -%}
+                  {%- when 'park' -%}{{ 'finder.styles.park' | t }}
+                  {%- when 'all_mountain' -%}{{ 'finder.styles.all_mountain' | t }}
+                  {%- when 'powder' -%}{{ 'finder.styles.powder' | t }}
+                {%- endcase -%}
+              </span>
+            </label>
+          {%- endfor -%}
+        </fieldset>
+
+        <fieldset class="finder__choices">
+          <legend>{{ 'finder.ability' | t }}</legend>
+          {%- assign levels = 'beginner,intermediate,advanced' | split: ',' -%}
+          {%- for level in levels -%}
+            <label class="finder__chip">
+              <input type="radio" name="ability" value="{{ level }}" {% if level == 'intermediate' %}checked{% endif %}>
+              <span>
+                {%- case level -%}
+                  {%- when 'beginner' -%}{{ 'products.specs.beginner' | t }}
+                  {%- when 'intermediate' -%}{{ 'products.specs.intermediate' | t }}
+                  {%- when 'advanced' -%}{{ 'products.specs.advanced' | t }}
+                {%- endcase -%}
+              </span>
+            </label>
+          {%- endfor -%}
+        </fieldset>
+      </form>
+
+      <div class="finder__result" aria-live="polite">
+        <p class="finder__label">{{ 'finder.result_label' | t }}</p>
+        <p class="finder__length"><span data-result>154–158</span> <span class="finder__unit">cm</span></p>
+
+        <div class="finder__ruler" aria-hidden="true">
+          <div class="finder__range" data-range></div>
+          <div class="finder__ticks">
+            {%- for i in (0..9) -%}
+              {%- assign tick = i | times: 5 | plus: section.settings.min_length -%}
+              <span>{{ tick }}</span>
+            {%- endfor -%}
+          </div>
+        </div>
+
+        <p class="finder__why text-subtle" data-why></p>
+
+        {%- if section.settings.collection != blank -%}
+          <a class="button button--accent" href="{{ section.settings.collection.url }}">{{ 'finder.shop' | t }}</a>
+        {%- endif -%}
+      </div>
+
+      <script type="application/json" data-finder-strings>
+        {
+          "shorter": {{ 'finder.why_shorter_html' | t | json }},
+          "longer": {{ 'finder.why_longer_html' | t | json }},
+          "balanced": {{ 'finder.why_balanced_html' | t | json }}
+        }
+      </script>
+    </board-finder>
+  </div>
+</div>
+
+{% stylesheet %}
+  .finder {
+    display: grid;
+    grid-template-columns: var(--content-grid);
+  }
+  .finder__inner {
+    grid-column: 2;
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 990px) {
+    .finder__inner {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: 5rem;
+    }
+  }
+  .finder__intro {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    max-width: 28rem;
+  }
+  .finder__tool {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 750px) {
+    .finder__tool {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .finder__form {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .finder__field {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.6rem;
+    align-items: baseline;
+  }
+  .finder__field input {
+    grid-column: 1 / -1;
+  }
+  .finder__readout {
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Range input styled to the theme */
+  .finder input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 1.5rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .finder input[type='range']::-webkit-slider-runnable-track {
+    height: 4px;
+    background: linear-gradient(
+      to right,
+      var(--color-foreground) var(--fill, 50%),
+      var(--color-border) var(--fill, 50%)
+    );
+  }
+  .finder input[type='range']::-moz-range-track {
+    height: 4px;
+    background: var(--color-border);
+  }
+  .finder input[type='range']::-moz-range-progress {
+    height: 4px;
+    background: var(--color-foreground);
+  }
+  .finder input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-top: calc(-0.675rem + 2px);
+    border-radius: 50%;
+    border: 3px solid var(--color-background);
+    background: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+  }
+  .finder input[type='range']::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 3px solid var(--color-background);
+    background: var(--color-accent);
+  }
+
+  .finder__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border: 0;
+    padding: 0;
+  }
+  .finder__choices legend {
+    margin-bottom: 0.6rem;
+    padding: 0;
+  }
+  .finder__chip input {
+    position: absolute;
+    opacity: 0;
+  }
+  .finder__chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.6rem;
+    padding: 0.35rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 2rem;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .finder__chip input:checked + span {
+    background: var(--color-foreground);
+    color: var(--color-background);
+    border-color: var(--color-foreground);
+  }
+  .finder__chip input:focus-visible + span {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .finder__result {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    padding: 2rem;
+    background: var(--color-background);
+    box-shadow: 0 0 0 1px var(--color-border), 0 24px 48px -24px color-mix(in srgb, var(--color-foreground) 30%, transparent);
+  }
+  .finder__label {
+    color: var(--color-subtle);
+  }
+  .finder__length {
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: clamp(3.5rem, 7vw, 5.5rem);
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+  .finder__unit {
+    font-size: 0.4em;
+    color: var(--color-subtle);
+  }
+  .finder__ruler {
+    position: relative;
+    width: 100%;
+    padding-top: 1.75rem;
+  }
+  .finder__ruler::before {
+    content: '';
+    position: absolute;
+    top: 0.6rem;
+    left: 0;
+    right: 0;
+    height: 0.6rem;
+    background: repeating-linear-gradient(
+      to right,
+      var(--color-border) 0 1px,
+      transparent 1px calc(100% / 45)
+    );
+  }
+  .finder__range {
+    position: absolute;
+    top: 0.35rem;
+    height: 1.1rem;
+    left: var(--from, 40%);
+    width: var(--width, 15%);
+    border-radius: 1rem;
+    background: var(--color-accent);
+    transition: left 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .finder__ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--color-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+  .finder__why {
+    min-height: 3em;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  /**
+   * <board-finder>: recommends a snowboard length range.
+   *
+   * Model (a common shop rule of thumb, tuned to stay explainable):
+   *   1. Start at ~88% of rider height (roughly chin height).
+   *   2. Weight matters more than height for how a board flexes, so compare the
+   *      rider's weight with a typical weight for their height (BMI 22) and
+   *      nudge up to ±4 cm.
+   *   3. Park riders size down (easier to spin), powder riders size up (float).
+   *   4. Beginners size down (easier to turn), advanced riders size up (stability).
+   */
+  class BoardFinder extends HTMLElement {
+    static STYLE_ADJUST = { park: -3, all_mountain: 0, powder: 3 };
+    static ABILITY_ADJUST = { beginner: -2, intermediate: 0, advanced: 2 };
+
+    connectedCallback() {
+      this.form = this.querySelector('form');
+      this.min = Number(this.dataset.min || 135);
+      this.max = this.min + 45;
+      this.strings = JSON.parse(this.querySelector('[data-finder-strings]')?.textContent || '{}');
+      this.form.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    recommend({ height, weight, style, ability }) {
+      const base = height * 0.88;
+      const typicalWeight = 22 * (height / 100) ** 2;
+      const weightAdjust = Math.max(-4, Math.min(4, ((weight - typicalWeight) / typicalWeight) * 20));
+      const center =
+        base + weightAdjust + (BoardFinder.STYLE_ADJUST[style] ?? 0) + (BoardFinder.ABILITY_ADJUST[ability] ?? 0);
+      const clamp = (n) => Math.max(this.min, Math.min(this.max, Math.round(n)));
+      return { from: clamp(center - 2), to: clamp(center + 2), weightAdjust };
+    }
+
+    update() {
+      const data = Object.fromEntries(new FormData(this.form));
+      const input = {
+        height: Number(data.height),
+        weight: Number(data.weight),
+        style: data.style,
+        ability: data.ability,
+      };
+
+      // Readouts with imperial equivalents for US riders
+      const totalInches = Math.round(input.height / 2.54);
+      this.querySelector('[data-readout="height"]').textContent =
+        `${input.height} cm · ${Math.floor(totalInches / 12)}′${totalInches % 12}″`;
+      this.querySelector('[data-readout="weight"]').textContent =
+        `${input.weight} kg · ${Math.round(input.weight * 2.2046)} lb`;
+      this.form.querySelectorAll('input[type="range"]').forEach((range) => {
+        const fill = ((range.value - range.min) / (range.max - range.min)) * 100;
+        range.style.setProperty('--fill', `${fill}%`);
+      });
+
+      const { from, to, weightAdjust } = this.recommend(input);
+      this.querySelector('[data-result]').textContent = from === to ? `${from}` : `${from}–${to}`;
+
+      const span = this.max - this.min;
+      const bar = this.querySelector('[data-range]');
+      bar.style.setProperty('--from', `${((from - this.min) / span) * 100}%`);
+      bar.style.setProperty('--width', `${Math.max(((to - from) / span) * 100, 2)}%`);
+
+      const why = this.querySelector('[data-why]');
+      if (why) {
+        why.textContent =
+          weightAdjust > 1 ? this.strings.longer : weightAdjust < -1 ? this.strings.shorter : this.strings.balanced;
+      }
+    }
+  }
+  if (!customElements.get('board-finder')) customElements.define('board-finder', BoardFinder);
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.board_finder",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-3" },
+    { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "Find your board size" },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text",
+      "default": "<p>Length changes how a board turns, floats and holds an edge. Tell us about you and how you ride, and we'll give you a size range to shop.</p>"
+    },
+    { "type": "collection", "id": "collection", "label": "t:labels.collection" },
+    { "type": "range", "id": "min_length", "label": "t:labels.min_length", "min": 120, "max": 140, "step": 5, "unit": "cm", "default": 135 }
+  ],
+  "presets": [{ "name": "t:general.board_finder" }]
+}
+{% endschema %}

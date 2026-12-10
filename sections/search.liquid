@@ -1,0 +1,103 @@
+{% comment %}
+  Search results page: products (as cards), plus articles and pages,
+  with the same Storefront Filtering sidebar as collections.
+{% endcomment %}
+
+<div class="search-page__header">
+  <h1>{{ 'search.title' | t }}</h1>
+  <form action="{{ routes.search_url }}" method="get" role="search" class="search-page__form">
+    <label class="visually-hidden" for="SearchPageInput">{{ 'search.placeholder' | t }}</label>
+    <input
+      id="SearchPageInput"
+      class="field__input"
+      type="search"
+      name="q"
+      value="{{ search.terms | escape }}"
+      placeholder="{{ 'search.placeholder' | t }}"
+    >
+    <input type="hidden" name="options[prefix]" value="last">
+    <button type="submit" class="button">{{ 'search.submit' | t }}</button>
+  </form>
+  {%- if search.performed -%}
+    <p class="text-subtle" role="status">
+      {%- if search.results_count == 0 -%}
+        {{ 'search.no_results_html' | t: terms: search.terms }}
+      {%- else -%}
+        {{ 'search.results_for_html' | t: terms: search.terms, count: search.results_count }}
+      {%- endif -%}
+    </p>
+  {%- endif -%}
+</div>
+
+{%- if search.performed -%}
+  <facet-results class="collection-layout" data-section-id="{{ section.id }}">
+    {%- paginate search.results by 24 -%}
+      <aside class="collection-layout__filters" data-facets-swap="filters">
+        {%- if search.filters.size > 0 -%}
+          {% render 'facets', results: search, terms: search.terms %}
+        {%- endif -%}
+      </aside>
+
+      <div class="collection-layout__results" data-facets-swap="results">
+        {%- if search.results_count > 0 -%}
+          <ul class="product-grid" role="list" style="--columns-desktop: 3">
+            {%- for result in search.results -%}
+              <li>
+                {%- case result.object_type -%}
+                  {%- when 'product' -%}
+                    {% render 'product-card', product: result %}
+                  {%- else -%}
+                    <a class="search-result" href="{{ result.url }}">
+                      <span class="text-subtle">{{ result.object_type | capitalize }}</span>
+                      <span class="h3">{{ result.title | escape }}</span>
+                      <span>{{ result.content | strip_html | truncatewords: 24 }}</span>
+                    </a>
+                {%- endcase -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- else -%}
+          <div class="collection-empty">
+            <p>{{ 'search.empty_help' | t }}</p>
+            <a class="button button--outline" href="{{ routes.all_products_collection_url }}">{{ 'cart.continue_shopping' | t }}</a>
+          </div>
+        {%- endif -%}
+
+        {%- if paginate.pages > 1 -%}
+          {% render 'pagination', paginate: paginate %}
+        {%- endif -%}
+      </div>
+    {%- endpaginate -%}
+  </facet-results>
+{%- endif -%}
+
+{% stylesheet %}
+  .search-page__header {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: 3rem 2rem;
+  }
+  .search-page__form {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 40rem;
+  }
+  .search-page__form .field__input {
+    flex: 1;
+  }
+  .search-result {
+    display: grid;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1.5rem;
+    background: var(--color-surface);
+    text-decoration: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.search",
+  "settings": []
+}
+{% endschema %}

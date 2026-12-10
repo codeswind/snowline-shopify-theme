@@ -1,0 +1,120 @@
+{% comment %}
+  Full cart page. Shares the line-item snippet and <cart-items> behaviour
+  with the cart drawer; registers itself via data-cart-section so cart
+  changes return fresh markup for this section in the same request.
+{% endcomment %}
+
+<div class="cart-page" data-cart-section="{{ section.id }}">
+  <div class="cart-page__inner">
+    <h1 class="cart-page__title">{{ 'cart.title' | t }}</h1>
+
+    {%- if cart.item_count > 0 -%}
+      <div class="cart-page__layout">
+        <cart-items class="cart-page__items">
+          <form action="{{ routes.cart_url }}" method="post" id="CartPageForm">
+            <ul role="list" class="cart-page__list">
+              {%- for item in cart.items -%}
+                {% render 'cart-line-item', item: item, line: forloop.index %}
+              {%- endfor -%}
+            </ul>
+          </form>
+          <p class="cart-error" role="alert" data-cart-error></p>
+        </cart-items>
+
+        <aside class="cart-page__summary">
+          {% render 'free-shipping-meter', cart: cart %}
+
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <p class="cart-page__row">
+              <span>{{ discount.title | escape }}</span>
+              <span>−{{ discount.total_allocated_amount | money }}</span>
+            </p>
+          {%- endfor -%}
+
+          {% render 'cart-discount', id_prefix: 'Page' %}
+
+          <p class="cart-page__row cart-page__total">
+            <span>{{ 'cart.subtotal' | t }}</span>
+            <span>{{ cart.total_price | money_with_currency }}</span>
+          </p>
+          <p class="text-subtle">{{ 'cart.taxes_note' | t }}</p>
+
+          <div class="field">
+            <label for="CartNote">{{ 'cart.note' | t }}</label>
+            <textarea id="CartNote" class="field__input" name="note" form="CartPageForm" rows="3">{{ cart.note }}</textarea>
+          </div>
+
+          <button type="submit" name="checkout" form="CartPageForm" class="button button--accent button--full">
+            {{- 'cart.checkout' | t -}}
+          </button>
+
+          {%- if additional_checkout_buttons -%}
+            <div class="cart-page__express">{{ content_for_additional_checkout_buttons }}</div>
+          {%- endif -%}
+        </aside>
+      </div>
+    {%- else -%}
+      <div class="collection-empty">
+        <p class="h3">{{ 'cart.empty' | t }}</p>
+        <a class="button" href="{{ routes.all_products_collection_url }}">{{ 'cart.continue_shopping' | t }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .cart-page {
+    padding-block: 3rem 5rem;
+  }
+  .cart-page__title {
+    margin-bottom: 2rem;
+  }
+  .cart-page__layout {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 990px) {
+    .cart-page__layout {
+      grid-template-columns: minmax(0, 1fr) 24rem;
+      align-items: start;
+      gap: 4rem;
+    }
+  }
+  .cart-page__list {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-border);
+  }
+  .cart-page__summary {
+    display: grid;
+    gap: 1rem;
+    padding: 1.75rem;
+    background: var(--color-surface);
+    border-top: 4px solid var(--color-foreground);
+  }
+  .cart-page__row {
+    display: flex;
+    justify-content: space-between;
+  }
+  .cart-page__total {
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: 1.6rem;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  // On the cart page, re-render this section after AJAX line changes.
+  document.addEventListener('cart:updated', ({ detail }) => {
+    const page = document.querySelector('.cart-page[data-cart-section]');
+    const html = page && detail.sections?.[page.dataset.cartSection];
+    if (html) window.Snowline.swapFromHtml(html, '.cart-page__inner', page);
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.cart",
+  "settings": []
+}
+{% endschema %}

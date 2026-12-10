@@ -1,0 +1,154 @@
+{% doc %}
+  Filter + sort form for collection and search pages, built on Shopify's
+  Storefront Filtering (`collection.filters` / `search.filters`). Works
+  without JavaScript as a plain GET form; <facet-form> upgrades it to
+  AJAX updates with history.pushState.
+
+  @param {object} results - The collection or search object (has .filters, .sort_options, .sort_by)
+  @param {string} [terms] - Search terms, passed through on the search page
+
+  @example
+  {% render 'facets', results: collection %}
+{% enddoc %}
+
+<div class="facets" data-facets>
+  <button type="button" class="button button--outline facets__toggle" aria-expanded="false" aria-controls="FacetsPanel" data-facets-toggle>
+    {{- 'facets.filter_and_sort' | t -}}
+  </button>
+
+  <form id="FacetsPanel" class="facets__form" data-facets-form>
+    {%- if terms -%}
+      <input type="hidden" name="q" value="{{ terms | escape }}">
+      <input type="hidden" name="options[prefix]" value="last">
+    {%- endif -%}
+
+    <div class="facets__group">
+      <label class="facets__heading h4" for="SortBy">{{ 'facets.sort_by' | t }}</label>
+      <select id="SortBy" name="sort_by" class="field__input">
+        {%- for option in results.sort_options -%}
+          <option value="{{ option.value | escape }}" {% if option.value == results.sort_by %}selected{% endif %}>
+            {{ option.name | escape }}
+          </option>
+        {%- endfor -%}
+      </select>
+    </div>
+
+    {%- for filter in results.filters -%}
+      {%- case filter.type -%}
+        {%- when 'list', 'boolean' -%}
+          <fieldset class="facets__group">
+            <legend class="facets__heading h4">{{ filter.label | escape }}</legend>
+            <ul class="facets__list" role="list">
+              {%- for value in filter.values -%}
+                <li>
+                  <label class="facets__check{% if value.count == 0 and value.active == false %} is-disabled{% endif %}">
+                    <input
+                      type="checkbox"
+                      name="{{ value.param_name }}"
+                      value="{{ value.value | escape }}"
+                      {% if value.active %}checked{% endif %}
+                      {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                    >
+                    <span>{{ value.label | escape }}</span>
+                    <span class="text-subtle">({{ value.count }})</span>
+                  </label>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </fieldset>
+        {%- when 'price_range' -%}
+          <fieldset class="facets__group">
+            <legend class="facets__heading h4">{{ filter.label | escape }}</legend>
+            <div class="facets__price">
+              <label>
+                <span class="visually-hidden">{{ 'facets.from' | t }}</span>
+                <input
+                  class="field__input"
+                  type="number"
+                  name="{{ filter.min_value.param_name }}"
+                  value="{{ filter.min_value.value | money_without_currency | remove: ',' }}"
+                  placeholder="{{ 0 | money_without_currency }}"
+                  min="0"
+                  inputmode="decimal"
+                >
+              </label>
+              <span aria-hidden="true">–</span>
+              <label>
+                <span class="visually-hidden">{{ 'facets.to' | t }}</span>
+                <input
+                  class="field__input"
+                  type="number"
+                  name="{{ filter.max_value.param_name }}"
+                  value="{{ filter.max_value.value | money_without_currency | remove: ',' }}"
+                  placeholder="{{ filter.range_max | money_without_currency | remove: ',' }}"
+                  min="0"
+                  inputmode="decimal"
+                >
+              </label>
+            </div>
+          </fieldset>
+      {%- endcase -%}
+    {%- endfor -%}
+
+    <noscript><button type="submit" class="button">{{ 'facets.apply' | t }}</button></noscript>
+  </form>
+</div>
+
+{% stylesheet %}
+  .facets__toggle {
+    width: 100%;
+  }
+  .facets__form {
+    display: none;
+    gap: 1.75rem;
+    padding-top: 1.5rem;
+  }
+  .facets.is-open .facets__form {
+    display: grid;
+  }
+  @media (min-width: 990px) {
+    .facets__toggle {
+      display: none;
+    }
+    .facets__form {
+      display: grid;
+      padding-top: 0;
+    }
+  }
+  .facets__group {
+    display: grid;
+    gap: 0.75rem;
+    border: 0;
+    padding: 0;
+  }
+  .facets__heading {
+    padding: 0;
+  }
+  .facets__list {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0;
+    list-style: none;
+  }
+  .facets__check {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    cursor: pointer;
+  }
+  .facets__check input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--color-foreground);
+  }
+  .facets__check.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .facets__price {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.5rem;
+    align-items: center;
+  }
+{% endstylesheet %}

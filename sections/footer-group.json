@@ -1,0 +1,21 @@
+{
+  "type": "footer",
+  "name": "t:general.footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "shop": { "type": "menu", "settings": { "title": "Shop", "menu": "main-menu" } },
+        "help": { "type": "menu", "settings": { "title": "Help", "menu": "footer" } }
+      },
+      "block_order": ["shop", "help"],
+      "settings": {
+        "heading": "First chair news",
+        "text": "<p>New boards, restocks and early access to end-of-season sales. One email a month.</p>",
+        "show_newsletter": true,
+        "show_payment_icons": true
+      }
+    }
+  },
+  "order": ["footer"]
+}

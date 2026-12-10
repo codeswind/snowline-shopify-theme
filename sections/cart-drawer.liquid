@@ -1,0 +1,142 @@
+{% comment %}
+  Slide-out cart. Rendered statically from layout/theme.liquid with
+  {% section 'cart-drawer' %} so its section id is always "cart-drawer",
+  which lets the Cart AJAX API return fresh markup for it in the same
+  request as an add/change (Section Rendering API, `sections` param).
+{% endcomment %}
+
+<cart-drawer data-cart-section="{{ section.id }}">
+  <dialog id="CartDrawer" class="drawer cart-drawer" aria-labelledby="CartDrawerTitle" data-scroll-lock>
+    <div class="cart-drawer__inner">
+      <div class="cart-drawer__header">
+        <h2 id="CartDrawerTitle" class="h3">
+          {{ 'cart.title' | t }}
+          {%- if cart.item_count > 0 %} <span class="text-subtle">({{ cart.item_count }})</span>{% endif -%}
+        </h2>
+        <button type="button" class="icon-button" data-close-dialog aria-label="{{ 'accessibility.close' | t }}">
+          {%- render 'icon', name: 'close' -%}
+        </button>
+      </div>
+
+      {%- if cart.item_count > 0 -%}
+        <div class="cart-drawer__shipping">{% render 'free-shipping-meter', cart: cart %}</div>
+
+        <div class="cart-drawer__scroll">
+        <cart-items class="cart-drawer__items">
+          <ul role="list" class="cart-drawer__list">
+            {%- for item in cart.items -%}
+              {% render 'cart-line-item', item: item, line: forloop.index %}
+            {%- endfor -%}
+          </ul>
+          <p class="cart-error" role="alert" data-cart-error></p>
+        </cart-items>
+
+        {%- comment -%} Recommendations based on the most recently added product {%- endcomment -%}
+        {%- assign last_item = cart.items | first -%}
+        <cart-upsell
+          class="cart-drawer__upsell"
+          data-product-id="{{ last_item.product_id }}"
+          data-section-id="cart-upsell"
+          data-exclude="{{ cart.items | map: 'product_id' | join: ',' }}"
+        ></cart-upsell>
+        </div>
+
+        <div class="cart-drawer__footer">
+          {% render 'cart-discount', id_prefix: 'Drawer' %}
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <p class="cart-drawer__row">
+              <span>{{ discount.title | escape }}</span>
+              <span>−{{ discount.total_allocated_amount | money }}</span>
+            </p>
+          {%- endfor -%}
+          <p class="cart-drawer__row cart-drawer__total">
+            <span>{{ 'cart.subtotal' | t }}</span>
+            <span>{{ cart.total_price | money_with_currency }}</span>
+          </p>
+          <p class="text-subtle cart-drawer__note">{{ 'cart.taxes_note' | t }}</p>
+          <form action="{{ routes.cart_url }}" method="post">
+            <button type="submit" name="checkout" class="button button--accent button--full">
+              {{- 'cart.checkout' | t -}}
+            </button>
+          </form>
+          <a class="cart-drawer__view" href="{{ routes.cart_url }}">{{ 'cart.view_cart' | t }}</a>
+        </div>
+      {%- else -%}
+        <div class="cart-drawer__empty">
+          <p class="h3">{{ 'cart.empty' | t }}</p>
+          <a class="button" href="{{ routes.all_products_collection_url }}">{{ 'cart.continue_shopping' | t }}</a>
+        </div>
+      {%- endif -%}
+    </div>
+  </dialog>
+</cart-drawer>
+
+{% stylesheet %}
+  .cart-drawer__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .cart-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.25rem 1rem 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .cart-drawer__shipping {
+    padding: 1rem 1.5rem;
+    background: var(--color-muted);
+  }
+  .cart-drawer__items,
+  .cart-drawer__upsell {
+    display: block;
+    padding-inline: 1.5rem;
+  }
+  .cart-drawer__scroll {
+    flex: 1;
+    overflow-y: auto;
+  }
+  .cart-drawer__list {
+    padding: 0;
+    list-style: none;
+  }
+  .cart-drawer__footer {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .cart-drawer__row {
+    display: flex;
+    justify-content: space-between;
+  }
+  .cart-drawer__total {
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: 1.5rem;
+  }
+  .cart-drawer__note {
+    font-size: 0.9rem;
+  }
+  .cart-drawer__view {
+    text-align: center;
+    font-size: 0.95rem;
+  }
+  .cart-drawer__empty {
+    flex: 1;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1.5rem;
+    padding: 2rem;
+    text-align: center;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.cart_drawer",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,96 @@
+{% comment %}
+  Not placed on any template. Loaded into the #QuickView dialog with
+  /products/{handle}?section_id=quick-view. Reuses the same buy-form
+  snippet and <product-info> engine as the product page, so variants,
+  selling plans and add-to-cart behave identically.
+{% endcomment %}
+
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+{%- assign featured_media = current_variant.featured_media | default: product.featured_media -%}
+
+<div data-quick-view-content>
+  <product-info
+    class="quick-view__layout"
+    data-section-id="{{ section.id }}"
+    data-url="{{ product.url }}"
+    data-variant-id="{{ current_variant.id }}"
+  >
+    <div class="quick-view__media" data-swap="gallery">
+      <ul class="quick-view__track" role="list">
+        {%- if featured_media -%}
+          <li>{{ featured_media.preview_image | image_url: width: 1000 | image_tag: sizes: '(min-width: 750px) 480px, 90vw', widths: '500, 750, 1000' }}</li>
+        {%- endif -%}
+        {%- for media in product.media limit: 6 -%}
+          {%- unless media.id == featured_media.id -%}
+            <li>{{ media.preview_image | image_url: width: 1000 | image_tag: sizes: '(min-width: 750px) 480px, 90vw', widths: '500, 750, 1000', loading: 'lazy' }}</li>
+          {%- endunless -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+
+    <div class="quick-view__info">
+      <h2 class="h2">{{ product.title | escape }}</h2>
+      <div data-swap="price">
+        {% render 'price', product: product, variant: current_variant, selling_plan_allocation: current_variant.selected_selling_plan_allocation %}
+      </div>
+      {% render 'product-buy-form', product: product, section_id: section.id, show_dynamic_checkout: false %}
+      <a class="quick-view__more" href="{{ product.url }}">{{ 'products.view_details' | t }}</a>
+    </div>
+  </product-info>
+</div>
+
+{% stylesheet %}
+  .quick-view__layout {
+    display: grid;
+  }
+  @media (min-width: 750px) {
+    .quick-view__layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  .quick-view__media {
+    background: var(--color-surface);
+    min-width: 0;
+  }
+  .quick-view__track {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .quick-view__track li {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    aspect-ratio: 1;
+  }
+  .quick-view__track img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 6%;
+    mix-blend-mode: var(--image-blend, multiply);
+  }
+  .quick-view__info {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    padding: 2rem 1.5rem;
+  }
+  .quick-view__info .price {
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: 1.6rem;
+  }
+  .quick-view__more {
+    justify-self: start;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.quick_view",
+  "settings": []
+}
+{% endschema %}

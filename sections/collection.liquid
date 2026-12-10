@@ -1,0 +1,182 @@
+{% comment %}
+  Collection page: banner, Storefront Filtering sidebar, product grid and
+  pagination. <facet-results> re-renders this section over AJAX when
+  filters or sorting change.
+{% endcomment %}
+
+<div class="collection-hero">
+  <h1>{{ collection.title | escape }}</h1>
+  {%- if collection.description != blank -%}
+    <div class="rte collection-hero__text">{{ collection.description }}</div>
+  {%- endif -%}
+</div>
+
+<facet-results class="collection-layout" data-section-id="{{ section.id }}">
+  {%- paginate collection.products by section.settings.products_per_page -%}
+    <aside class="collection-layout__filters" data-facets-swap="filters">
+      {% render 'facets', results: collection %}
+    </aside>
+
+    <div class="collection-layout__results" data-facets-swap="results">
+      <div class="collection-layout__meta">
+        <p class="text-subtle" role="status">{{ 'collections.product_count' | t: count: collection.products_count }}</p>
+        {%- capture active_filters -%}
+          {%- for filter in collection.filters -%}
+            {%- for value in filter.active_values -%}
+              <a class="chip" href="{{ value.url_to_remove }}" data-facet-link>
+                {{ value.label | escape }} {% render 'icon', name: 'close' %}
+                <span class="visually-hidden">{{ 'facets.remove' | t }}</span>
+              </a>
+            {%- endfor -%}
+            {%- if filter.type == 'price_range' -%}
+              {%- if filter.min_value.value != null or filter.max_value.value != null -%}
+                <a class="chip" href="{{ filter.url_to_remove }}" data-facet-link>
+                  {{ filter.min_value.value | default: 0 | money }}–{{ filter.max_value.value | default: filter.range_max | money }}
+                  {% render 'icon', name: 'close' %}
+                  <span class="visually-hidden">{{ 'facets.remove' | t }}</span>
+                </a>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- if active_filters != blank -%}
+          <div class="chips">
+            {{ active_filters }}
+            <a class="link-button" href="{{ collection.url }}?sort_by={{ collection.sort_by }}" data-facet-link>{{ 'facets.clear_all' | t }}</a>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if collection.products.size > 0 -%}
+        <ul class="product-grid" role="list" style="--columns-desktop: {{ section.settings.columns_desktop }}">
+          {%- for product in collection.products -%}
+            <li>
+              {%- liquid
+                assign eager = false
+                if forloop.index <= 3
+                  assign eager = true
+                endif
+              -%}
+              {% render 'product-card', product: product, eager: eager, sizes: '(min-width: 990px) 25vw, 50vw' %}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <div class="collection-empty">
+          <p class="h3">{{ 'collections.empty' | t }}</p>
+          <a class="button button--outline" href="{{ collection.url }}" data-facet-link>{{ 'facets.clear_all' | t }}</a>
+        </div>
+      {%- endif -%}
+
+      {%- if paginate.pages > 1 -%}
+        {% render 'pagination', paginate: paginate %}
+      {%- endif -%}
+    </div>
+  {%- endpaginate -%}
+</facet-results>
+
+{% stylesheet %}
+  .collection-hero {
+    display: grid;
+    gap: 1rem;
+    padding-block: 3rem 2rem;
+  }
+  .collection-hero__text {
+    max-width: 42rem;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  /**
+   * <facet-results>: AJAX filtering/sorting. Serializes the facets form to a
+   * query string, fetches this section via the Section Rendering API and
+   * swaps the filter sidebar + results. Uses pushState so the URL is
+   * shareable and Back/Forward work.
+   */
+  class FacetResults extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('change', (event) => {
+        if (event.target.closest('[data-facets-form]')) this.onFormChange();
+      });
+      this.addEventListener('submit', (event) => {
+        event.preventDefault();
+        this.onFormChange();
+      });
+      this.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-facet-link]');
+        if (link) {
+          event.preventDefault();
+          this.render(new URL(link.href).search.slice(1));
+          return;
+        }
+        const toggle = event.target.closest('[data-facets-toggle]');
+        if (toggle) {
+          const facets = toggle.closest('[data-facets]');
+          const open = facets.classList.toggle('is-open');
+          toggle.setAttribute('aria-expanded', String(open));
+        }
+      });
+      this.onPopState = () => this.render(window.location.search.slice(1), false);
+      window.addEventListener('popstate', this.onPopState);
+    }
+
+    disconnectedCallback() {
+      window.removeEventListener('popstate', this.onPopState);
+    }
+
+    onFormChange() {
+      clearTimeout(this.timer);
+      // Debounce so typing a price doesn't fire a request per keystroke.
+      this.timer = setTimeout(() => {
+        const form = this.querySelector('[data-facets-form]');
+        const params = new URLSearchParams(new FormData(form));
+        for (const [key, value] of [...params.entries()]) {
+          if (value === '') params.delete(key);
+        }
+        this.render(params.toString());
+      }, 350);
+    }
+
+    async render(query, push = true) {
+      const wasOpen = this.querySelector('[data-facets]')?.classList.contains('is-open');
+      const focusedName = document.activeElement?.name;
+      const focusedValue = document.activeElement?.value;
+
+      this.setAttribute('aria-busy', 'true');
+      try {
+        const sep = query ? '&' : '';
+        const response = await fetch(`${window.location.pathname}?${query}${sep}section_id=${this.dataset.sectionId}`);
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+
+        this.querySelectorAll('[data-facets-swap]').forEach((current) => {
+          const next = doc.querySelector(`[data-facets-swap="${current.dataset.facetsSwap}"]`);
+          if (next) current.replaceWith(next);
+        });
+
+        if (wasOpen) {
+          this.querySelector('[data-facets]')?.classList.add('is-open');
+          this.querySelector('[data-facets-toggle]')?.setAttribute('aria-expanded', 'true');
+        }
+        if (focusedName) {
+          const selector = `[name="${CSS.escape(focusedName)}"]`;
+          const candidates = [...this.querySelectorAll(selector)];
+          (candidates.find((el) => el.value === focusedValue) ?? candidates[0])?.focus();
+        }
+        if (push) window.history.pushState({}, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+      } finally {
+        this.removeAttribute('aria-busy');
+      }
+    }
+  }
+  if (!customElements.get('facet-results')) customElements.define('facet-results', FacetResults);
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.collection",
+  "settings": [
+    { "type": "range", "id": "products_per_page", "min": 8, "max": 48, "step": 4, "label": "t:labels.products_per_page", "default": 24 },
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 4, "step": 1, "label": "t:labels.columns_desktop", "default": 3 }
+  ]
+}
+{% endschema %}

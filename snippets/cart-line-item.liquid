@@ -1,0 +1,115 @@
+{% doc %}
+  Renders one cart line (image, title, variant, selling plan, quantity
+  stepper, price). Used by both the cart drawer and the cart page, inside a
+  <cart-items> element that handles the AJAX updates.
+
+  @param {object} item - The cart line item
+  @param {number} line - 1-based line index (forloop.index)
+
+  @example
+  {% render 'cart-line-item', item: item, line: forloop.index %}
+{% enddoc %}
+
+<li class="cart-line">
+  <a class="cart-line__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+    {%- if item.image -%}
+      {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', sizes: '120px' }}
+    {%- endif -%}
+  </a>
+
+  <div class="cart-line__info">
+    <a class="cart-line__title h4" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+
+    {%- unless item.product.has_only_default_variant -%}
+      <p class="cart-line__meta text-subtle">{{ item.variant.title | escape }}</p>
+    {%- endunless -%}
+
+    {%- if item.selling_plan_allocation -%}
+      <p class="cart-line__meta text-subtle">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>
+    {%- endif -%}
+
+    {%- for discount in item.line_level_discount_allocations -%}
+      <p class="cart-line__meta cart-line__discount">
+        {{ discount.discount_application.title | escape }} (−{{ discount.amount | money }})
+      </p>
+    {%- endfor -%}
+
+    <div class="cart-line__controls">
+      <quantity-input class="quantity">
+        <button type="button" class="icon-button" data-step="-1" aria-label="{{ 'cart.decrease' | t: title: item.product.title | escape }}">
+          {%- render 'icon', name: 'minus' -%}
+        </button>
+        <input
+          type="number"
+          inputmode="numeric"
+          min="0"
+          value="{{ item.quantity }}"
+          data-line="{{ line }}"
+          aria-label="{{ 'cart.quantity_for' | t: title: item.product.title | escape }}"
+        >
+        <button type="button" class="icon-button" data-step="1" aria-label="{{ 'cart.increase' | t: title: item.product.title | escape }}">
+          {%- render 'icon', name: 'plus' -%}
+        </button>
+      </quantity-input>
+
+      <a class="link-button cart-line__remove" href="{{ item.url_to_remove }}" data-remove-line="{{ line }}">
+        {{- 'cart.remove' | t -}}
+      </a>
+    </div>
+  </div>
+
+  <div class="cart-line__price">
+    {%- if item.original_line_price != item.final_line_price -%}
+      <s class="text-subtle">{{ item.original_line_price | money }}</s>
+    {%- endif -%}
+    <span>{{ item.final_line_price | money }}</span>
+  </div>
+</li>
+
+{% stylesheet %}
+  .cart-line {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr auto;
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .cart-line__media {
+    aspect-ratio: 1;
+    background: var(--color-surface);
+  }
+  .cart-line__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .cart-line__title {
+    text-decoration: none;
+  }
+  .cart-line__meta {
+    font-size: 0.9rem;
+    margin-top: 0.2rem;
+  }
+  .cart-line__discount {
+    color: var(--color-accent);
+  }
+  .cart-line__controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.75rem;
+  }
+  .cart-line__remove {
+    font-size: 0.9rem;
+  }
+  .cart-line__price {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    font-variant-numeric: tabular-nums;
+  }
+  cart-items[aria-busy='true'] {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+{% endstylesheet %}

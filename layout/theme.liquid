@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    {% render 'meta-tags' %}
+
+    <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    {{ settings.type_heading_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: true }}
+
+    {% render 'css-variables' %}
+    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+
+    {%- if settings.page_transitions -%}
+      <style>
+        /* Cross-document page transitions (View Transitions API, progressive enhancement) */
+        @view-transition { navigation: auto; }
+        ::view-transition-old(root),
+        ::view-transition-new(root) { animation-duration: 0.25s; }
+        ::view-transition-group(product-image) {
+          animation-duration: 0.45s;
+          animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        @media (prefers-reduced-motion: reduce) {
+          @view-transition { navigation: none; }
+        }
+      </style>
+    {%- endif -%}
+
+    <script>
+      window.Snowline = {
+        routes: {
+          root: {{ routes.root_url | json }},
+          cart_url: {{ routes.cart_url | json }},
+          cart_add_url: {{ routes.cart_add_url | json }},
+          cart_change_url: {{ routes.cart_change_url | json }},
+          cart_update_url: {{ routes.cart_update_url | json }},
+          predictive_search_url: {{ routes.predictive_search_url | json }},
+          product_recommendations_url: {{ routes.product_recommendations_url | json }}
+        },
+        cartType: {{ settings.cart_type | json }},
+        strings: {
+          cartError: {{ 'cart.error' | t | json }}
+        }
+      };
+    </script>
+    <script src="{{ 'theme.js' | asset_url }}" defer></script>
+
+    {%- comment -%}
+      Speculation Rules: the browser prefetches storefront pages when a link is
+      hovered or pressed, so navigation feels instant. Cart, checkout and
+      account URLs are excluded because they are personalised.
+    {%- endcomment -%}
+    <script type="speculationrules">
+      {
+        "prefetch": [
+          {
+            "where": {
+              "and": [
+                { "href_matches": "/*" },
+                { "not": { "href_matches": ["/cart*", "/checkout*", "/checkouts/*", "/account*", "/*/cart*", "/*/account*"] } },
+                { "not": { "selector_matches": "[data-no-prefetch], [rel~=nofollow]" } }
+              ]
+            },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
+
+    {{ content_for_header }}
+  </head>
+
+  <body class="color-scheme-1 template-{{ template.name }}">
+    <a class="skip-link visually-hidden" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
+
+    {% sections 'header-group' %}
+
+    <main id="MainContent" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    {% if settings.cart_type == 'drawer' %}
+      {% section 'cart-drawer' %}
+    {% endif %}
+
+    <dialog id="QuickView" class="quick-view color-scheme-1" aria-label="{{ 'products.quick_view' | t }}" data-scroll-lock>
+      <button type="button" class="icon-button quick-view__close" data-close-dialog aria-label="{{ 'accessibility.close' | t }}">
+        {%- render 'icon', name: 'close' -%}
+      </button>
+      <div data-quick-view-body></div>
+    </dialog>
+  </body>
+</html>

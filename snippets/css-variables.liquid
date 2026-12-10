@@ -1,0 +1,48 @@
+{% doc %}
+  Outputs the theme's design tokens as CSS custom properties: fonts and
+  layout on :root, and one class per color scheme (.color-scheme-1, …).
+  Derived colors (surface, border, subtle) are declared inside each scheme
+  class so they recompute from that scheme's own background/foreground.
+
+  @example
+  {% render 'css-variables' %}
+{% enddoc %}
+
+{% style %}
+  {{ settings.type_primary_font | font_face: font_display: 'swap' }}
+  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
+  {{ settings.type_primary_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+  {{ settings.type_heading_font | font_face: font_display: 'swap' }}
+
+  :root {
+    --font-primary--family: {{ settings.type_primary_font.family }}, {{ settings.type_primary_font.fallback_families }};
+    --font-primary--style: {{ settings.type_primary_font.style }};
+    --font-primary--weight: {{ settings.type_primary_font.weight }};
+    --font-heading--family: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+    --font-heading--style: {{ settings.type_heading_font.style }};
+    --font-heading--weight: {{ settings.type_heading_font.weight }};
+    --heading-scale: {{ settings.heading_scale | divided_by: 100.0 }};
+
+    --page-width: {{ settings.max_page_width }};
+    --page-margin: {{ settings.min_page_margin }}px;
+    --style-border-radius-inputs: {{ settings.input_corner_radius }}px;
+  }
+
+  {% for scheme in settings.color_schemes %}
+    {%- if forloop.first %}:root,{% endif %}
+    .color-{{ scheme.id }} {
+      --color-background: {{ scheme.settings.background }};
+      --gradient-background: {% if scheme.settings.background_gradient != blank %}{{ scheme.settings.background_gradient }}{% else %}none{% endif %};
+      --color-foreground: {{ scheme.settings.foreground }};
+      --color-accent: {{ scheme.settings.accent }};
+      --color-accent-contrast: {{ scheme.settings.accent_contrast }};
+      --color-muted: {{ scheme.settings.muted }};
+      --color-surface: color-mix(in srgb, var(--color-background) 90%, #ffffff);
+      {%- comment -%} Multiply-blend white product photos only on light schemes {%- endcomment -%}
+      {%- assign brightness = scheme.settings.background | color_brightness -%}
+      --image-blend: {% if brightness > 150 %}multiply{% else %}normal{% endif %};
+      --color-border: color-mix(in srgb, var(--color-foreground) 16%, transparent);
+      --color-subtle: color-mix(in srgb, var(--color-foreground) 70%, var(--color-background));
+    }
+  {% endfor %}
+{% endstyle %}

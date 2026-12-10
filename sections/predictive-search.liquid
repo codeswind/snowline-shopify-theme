@@ -1,0 +1,117 @@
+{% comment %}
+  Not placed on any template. Fetched by <predictive-search> in theme.js via
+  /search/suggest?q=…&section_id=predictive-search (Section Rendering API),
+  so the results are rendered by Liquid, not by JavaScript string templates.
+{% endcomment %}
+
+<div data-predictive-results>
+  {%- if predictive_search.performed -%}
+    {%- assign resources = predictive_search.resources -%}
+    {%- assign total = resources.products.size | plus: resources.collections.size | plus: resources.queries.size -%}
+
+    {%- if total == 0 -%}
+      <p class="predictive__empty">{{ 'search.no_results_html' | t: terms: predictive_search.terms }}</p>
+    {%- else -%}
+      <div class="predictive">
+        {%- if resources.queries.size > 0 or resources.collections.size > 0 -%}
+          <div class="predictive__group">
+            <h2 class="predictive__heading text-subtle">{{ 'search.suggestions' | t }}</h2>
+            <ul role="list" class="predictive__list">
+              {%- for query in resources.queries -%}
+                <li><a href="{{ query.url }}">{{ query.styled_text }}</a></li>
+              {%- endfor -%}
+              {%- for collection in resources.collections -%}
+                <li><a href="{{ collection.url }}">{{ collection.title | escape }}</a></li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        {%- if resources.products.size > 0 -%}
+          <div class="predictive__group predictive__group--products">
+            <h2 class="predictive__heading text-subtle">{{ 'search.products' | t }}</h2>
+            <ul role="list" class="predictive__products">
+              {%- for product in resources.products -%}
+                <li>
+                  <a class="predictive__product" href="{{ product.url }}">
+                    {%- if product.featured_image -%}
+                      {{ product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+                    {%- endif -%}
+                    <span>
+                      <span class="h4">{{ product.title | escape }}</span>
+                      {% render 'price', product: product %}
+                    </span>
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <a class="button button--outline predictive__all" href="{{ routes.search_url }}?q={{ predictive_search.terms | url_encode }}&options%5Bprefix%5D=last">
+        {{- 'search.view_all' | t: terms: predictive_search.terms -}}
+      </a>
+    {%- endif -%}
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .predictive {
+    display: grid;
+    gap: 2rem;
+    padding-top: 1.5rem;
+  }
+  @media (min-width: 750px) {
+    .predictive {
+      grid-template-columns: 1fr 2fr;
+    }
+  }
+  .predictive__empty {
+    padding-top: 1.5rem;
+  }
+  .predictive__heading {
+    margin-bottom: 0.75rem;
+    font-family: var(--font-primary--family);
+    font-size: 0.95rem;
+    font-weight: 400;
+  }
+  .predictive__list,
+  .predictive__products {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .predictive__list mark {
+    background: none;
+    font-weight: 700;
+    color: inherit;
+  }
+  .predictive__products {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 1rem;
+  }
+  .predictive__product {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    text-decoration: none;
+  }
+  .predictive__product img {
+    aspect-ratio: 1;
+    object-fit: contain;
+    background: var(--color-surface);
+  }
+  .predictive__all {
+    margin-top: 1.5rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.predictive_search",
+  "settings": []
+}
+{% endschema %}

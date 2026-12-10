@@ -1,0 +1,248 @@
+{% doc %}
+  Variant picker, purchase options (selling plans), quantity, add-to-cart
+  and dynamic checkout buttons. Shared by the product page and quick view,
+  inside a <product-info> element that re-renders [data-swap] regions.
+
+  @param {object} product - The product
+  @param {string} section_id - The id of the section rendering this snippet (used for unique ids)
+  @param {boolean} [show_dynamic_checkout] - Show Shop Pay / Buy it now buttons
+
+  @example
+  {% render 'product-buy-form', product: product, section_id: section.id, show_dynamic_checkout: true %}
+{% enddoc %}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign selected_plan_allocation = current_variant.selected_selling_plan_allocation
+  assign form_id = 'ProductForm-' | append: section_id
+-%}
+
+  {%- unless product.has_only_default_variant -%}
+    <div class="product__options" data-swap="options">
+      {%- for option in product.options_with_values -%}
+        <fieldset class="option" data-option>
+          <legend class="option__legend">
+            {{ option.name | escape }}:
+            <span class="option__selected">{{ option.selected_value | escape }}</span>
+          </legend>
+          <div class="option__values">
+            {%- for value in option.values -%}
+              {%- liquid
+                assign input_id = section_id | append: '-' | append: option.position | append: '-' | append: forloop.index
+                assign value_available = true
+                if value.available == false
+                  assign value_available = false
+                endif
+              -%}
+              <input
+                type="radio"
+                class="visually-hidden"
+                id="{{ input_id }}"
+                name="{{ section_id }}-option-{{ option.position }}"
+                value="{{ value | escape }}"
+                data-option-value-id="{{ value.id }}"
+                {% if value.selected %}checked{% endif %}
+              >
+              <label
+                for="{{ input_id }}"
+                class="option__pill{% unless value_available %} option__pill--unavailable{% endunless %}{% if value.swatch.color %} option__pill--swatch{% endif %}"
+                {% if value.swatch.color %}style="--swatch: {{ value.swatch.color }}"{% endif %}
+              >
+                {%- if value.swatch.color -%}<span class="option__swatch" aria-hidden="true"></span>{%- endif -%}
+                {{ value | escape }}
+                {%- unless value_available -%}
+                  <span class="visually-hidden">{{ 'products.unavailable' | t }}</span>
+                {%- endunless -%}
+              </label>
+            {%- endfor -%}
+          </div>
+        </fieldset>
+      {%- endfor -%}
+    </div>
+  {%- endunless -%}
+
+  {%- form 'product', product, id: form_id, class: 'product__form', novalidate: 'novalidate', data-ajax-cart: 'true' -%}
+    <input type="hidden" name="id" value="{{ current_variant.id }}" data-swap="variant-id">
+
+    {%- if product.selling_plan_groups.size > 0 -%}
+      <fieldset class="purchase-options" data-swap="selling-plans">
+        <legend class="option__legend">{{ 'products.purchase_options' | t }}</legend>
+        {%- unless product.requires_selling_plan -%}
+          <label class="purchase-option">
+            <input type="radio" id="{{ section_id }}-plan-none" name="selling_plan" value="" {% if selected_plan_allocation == blank %}checked{% endif %} data-selling-plan>
+            <span>{{ 'products.one_time_purchase' | t }}</span>
+            <span class="purchase-option__price">{{ current_variant.price | money }}</span>
+          </label>
+        {%- endunless -%}
+        {%- for allocation in current_variant.selling_plan_allocations -%}
+          <label class="purchase-option">
+            <input
+              type="radio"
+              id="{{ section_id }}-plan-{{ allocation.selling_plan.id }}"
+              name="selling_plan"
+              value="{{ allocation.selling_plan.id }}"
+              data-selling-plan
+              {% if allocation.selling_plan.id == selected_plan_allocation.selling_plan.id %}
+                checked
+              {% elsif product.requires_selling_plan and selected_plan_allocation == blank and forloop.first %}
+                checked
+              {% endif %}
+            >
+            <span>
+              {{ allocation.selling_plan.name | escape }}
+              {%- if allocation.selling_plan.description != blank -%}
+                <small class="text-subtle">{{ allocation.selling_plan.description | escape }}</small>
+              {%- endif -%}
+            </span>
+            <span class="purchase-option__price">{{ allocation.price | money }}</span>
+          </label>
+        {%- endfor -%}
+      </fieldset>
+    {%- endif -%}
+
+    <div class="product__buy">
+      <quantity-input class="quantity product__quantity">
+        <button type="button" class="icon-button" data-step="-1" aria-label="{{ 'products.decrease_quantity' | t }}">
+          {%- render 'icon', name: 'minus' -%}
+        </button>
+        <input
+          type="number"
+          name="quantity"
+          inputmode="numeric"
+          min="1"
+          value="1"
+          aria-label="{{ 'products.quantity' | t }}"
+        >
+        <button type="button" class="icon-button" data-step="1" aria-label="{{ 'products.increase_quantity' | t }}">
+          {%- render 'icon', name: 'plus' -%}
+        </button>
+      </quantity-input>
+
+      <div class="product__add" data-swap="add-button">
+        <button
+          type="submit"
+          name="add"
+          class="button button--accent button--full"
+          {% unless current_variant.available %}disabled{% endunless %}
+        >
+          {%- if current_variant.available -%}
+            {{ 'products.add_to_cart' | t }}
+          {%- elsif current_variant == blank -%}
+            {{ 'products.unavailable' | t }}
+          {%- else -%}
+            {{ 'products.sold_out' | t }}
+          {%- endif -%}
+        </button>
+      </div>
+    </div>
+
+    <p class="product__error" role="alert" data-product-error hidden></p>
+
+    {%- if show_dynamic_checkout and product.selling_plan_groups.size == 0 -%}
+      <div class="product__dynamic-checkout">{{ form | payment_button }}</div>
+    {%- endif -%}
+  {%- endform -%}
+{% stylesheet %}
+  .option {
+    border: 0;
+    padding: 0;
+  }
+  .option + .option {
+    margin-top: 1.25rem;
+  }
+  .option__legend {
+    margin-bottom: 0.6rem;
+    padding: 0;
+  }
+  .option__selected {
+    font-weight: 700;
+  }
+  .option__values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .option__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-inputs);
+    background: var(--color-surface);
+    cursor: pointer;
+  }
+  .option__pill:hover {
+    border-color: var(--color-foreground);
+  }
+  input:checked + .option__pill {
+    border-color: var(--color-foreground);
+    box-shadow: inset 0 0 0 1px var(--color-foreground);
+  }
+  input:focus-visible + .option__pill {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .option__pill--unavailable {
+    color: var(--color-subtle);
+    text-decoration: line-through;
+  }
+  .option__swatch {
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: var(--swatch);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+
+  .purchase-options {
+    display: grid;
+    gap: 0.5rem;
+    border: 0;
+    padding: 0;
+  }
+  .purchase-option {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.75rem;
+    align-items: start;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    cursor: pointer;
+  }
+  .purchase-option:has(input:checked) {
+    border-color: var(--color-foreground);
+    box-shadow: inset 0 0 0 1px var(--color-foreground);
+  }
+  .purchase-option input {
+    margin-top: 0.3rem;
+    accent-color: var(--color-foreground);
+  }
+  .purchase-option small {
+    display: block;
+  }
+  .purchase-option__price {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .product__buy {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .product__quantity .icon-button {
+    height: 3rem;
+  }
+  .product__add {
+    flex: 1;
+  }
+  .product__error {
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-surface);
+  }
+  .product__dynamic-checkout {
+    margin-top: 0.75rem;
+  }
+{% endstylesheet %}

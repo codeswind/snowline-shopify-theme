@@ -1,0 +1,276 @@
+{% doc %}
+  Product card used in every product grid (collection, search, featured
+  collection, recommendations). Shows a second image on hover when the
+  product has one, plus sale / sold-out badges.
+
+  @param {object} product - The product to render
+  @param {string} [sizes] - The `sizes` attribute for the responsive image
+  @param {boolean} [eager] - Load the image eagerly (for above-the-fold cards)
+
+  @example
+  {% render 'product-card', product: product, sizes: '(min-width: 750px) 25vw, 50vw' %}
+{% enddoc %}
+
+{%- liquid
+  assign sizes = sizes | default: '(min-width: 750px) 25vw, 50vw'
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+  assign second_image = product.media[1].preview_image
+  assign image_alt = product.featured_media.alt | default: product.title
+-%}
+
+<article class="product-card">
+  <div class="product-card__media-wrap">
+  <a class="product-card__media{% if second_image %} product-card__media--swap{% endif %}" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+    {%- if product.featured_media -%}
+      {{
+        product.featured_media.preview_image
+        | image_url: width: 900
+        | image_tag:
+          widths: '300, 450, 600, 900',
+          sizes: sizes,
+          loading: loading,
+          class: 'product-card__image',
+          alt: image_alt
+      }}
+      {%- if second_image -%}
+        {{
+          second_image
+          | image_url: width: 900
+          | image_tag:
+            widths: '300, 450, 600, 900',
+            sizes: sizes,
+            loading: 'lazy',
+            class: 'product-card__image product-card__image--alt',
+            alt: ''
+        }}
+      {%- endif -%}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
+    {%- endif -%}
+
+    {%- if product.available == false -%}
+      <span class="product-card__badge">{{ 'products.sold_out' | t }}</span>
+    {%- elsif product.compare_at_price > product.price -%}
+      <span class="product-card__badge product-card__badge--sale">{{ 'products.price.sale' | t }}</span>
+    {%- endif -%}
+  </a>
+
+  {%- comment -%}
+    Quick add: one-variant products add straight to the cart; products with
+    options (or selling plans) open quick view so the shopper can choose.
+  {%- endcomment -%}
+  {%- if product.available -%}
+    <div class="product-card__quick">
+      {%- if product.has_only_default_variant and product.requires_selling_plan == false and product.selling_plan_groups.size == 0 -%}
+        {%- form 'product', product, data-ajax-cart: 'true' -%}
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" class="product-card__quick-button" aria-label="{{ 'products.quick_add_named' | t: title: product.title | escape }}">
+            {%- render 'icon', name: 'plus' -%}
+            <span class="product-card__quick-label">{{ 'products.quick_add' | t }}</span>
+          </button>
+          <p class="visually-hidden" role="alert" data-product-error hidden></p>
+        {%- endform -%}
+      {%- else -%}
+        <button
+          type="button"
+          class="product-card__quick-button"
+          data-quick-view="{{ product.url }}"
+          aria-haspopup="dialog"
+          aria-label="{{ 'products.choose_options_named' | t: title: product.title | escape }}"
+        >
+          {%- render 'icon', name: 'plus' -%}
+          <span class="product-card__quick-label">{{ 'products.choose_options' | t }}</span>
+        </button>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+  </div>
+
+  <div class="product-card__info">
+    <h3 class="product-card__title h4">
+      <a href="{{ product.url }}">{{ product.title | escape }}</a>
+    </h3>
+    {% render 'price', product: product %}
+
+    {%- liquid
+      assign color_option = nil
+      for option in product.options_with_values
+        assign option_name = option.name | downcase
+        if option_name == 'color' or option_name == 'colour'
+          assign color_option = option
+          break
+        endif
+      endfor
+    -%}
+    {%- if color_option and color_option.values.size > 1 -%}
+      {%- assign first_value = color_option.values | first -%}
+      {%- if first_value.swatch.color -%}
+        <ul class="product-card__swatches" role="list" aria-label="{{ 'products.colors_count' | t: count: color_option.values.size }}">
+          {%- for value in color_option.values limit: 5 -%}
+            <li style="--swatch: {{ value.swatch.color | default: '#ccc' }}" title="{{ value | escape }}"></li>
+          {%- endfor -%}
+          {%- if color_option.values.size > 5 -%}<li class="product-card__more">+{{ color_option.values.size | minus: 5 }}</li>{%- endif -%}
+        </ul>
+      {%- else -%}
+        <p class="product-card__colors text-subtle">{{ 'products.colors_count' | t: count: color_option.values.size }}</p>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</article>
+
+{% stylesheet %}
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    height: 100%;
+  }
+  .product-card__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+  .product-card__image,
+  .product-card__placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 6%;
+  }
+  .product-card__image--alt {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  @media (hover: hover) {
+    .product-card__media--swap:hover .product-card__image--alt {
+      opacity: 1;
+    }
+    .product-card__media--swap:hover .product-card__image:not(.product-card__image--alt) {
+      opacity: 0;
+    }
+  }
+  .product-card__badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    background: var(--color-foreground);
+    color: var(--color-background);
+    font-size: 0.85rem;
+  }
+  .product-card__badge--sale {
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+  }
+  .product-card__info {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .product-card__colors {
+    font-size: 0.9rem;
+  }
+  .product-card__swatches {
+    display: flex;
+    gap: 0.35rem;
+    align-items: center;
+    padding: 0;
+    list-style: none;
+  }
+  .product-card__swatches li {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    background: var(--swatch);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+  .product-card__swatches .product-card__more {
+    width: auto;
+    height: auto;
+    background: none;
+    box-shadow: none;
+    font-size: 0.85rem;
+  }
+
+  /* Quick add sits above the card's full-cover link (z-index) */
+  .product-card__quick {
+    position: absolute;
+    z-index: 2;
+    right: 0.6rem;
+    bottom: 0.6rem;
+  }
+  .product-card__media-wrap {
+    position: relative;
+  }
+  .product-card__quick-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2.6rem;
+    min-width: 2.6rem;
+    padding: 0 0.7rem;
+    border: 0;
+    border-radius: 2rem;
+    background: var(--color-foreground);
+    color: var(--color-background);
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--color-foreground) 25%, transparent);
+  }
+  .product-card__quick-button .icon {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .product-card__quick-button[aria-busy='true'] {
+    opacity: 0.6;
+  }
+  .product-card__quick-label {
+    display: none;
+  }
+  @media (hover: hover) and (min-width: 750px) {
+    .product-card__quick {
+      opacity: 0;
+      translate: 0 0.4rem;
+      transition: opacity 0.2s ease, translate 0.2s ease;
+    }
+    .product-card:hover .product-card__quick,
+    .product-card:focus-within .product-card__quick {
+      opacity: 1;
+      translate: 0 0;
+    }
+    .product-card__quick-button {
+      padding: 0 1rem 0 0.8rem;
+    }
+    .product-card__quick-label {
+      display: inline;
+    }
+  }
+  .product-card__title a {
+    text-decoration: none;
+  }
+  /* Whole card is clickable via the title link's pseudo-element */
+  .product-card {
+    position: relative;
+  }
+  .product-card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .product-card__title a:focus-visible {
+    outline: none;
+  }
+  .product-card:has(.product-card__title a:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+{% endstylesheet %}

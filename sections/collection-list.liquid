@@ -1,0 +1,86 @@
+<div class="section-scheme color-{{ section.settings.color_scheme }} full-width">
+<div class="collection-list section-spacing">
+  <div class="section-header">
+    <h2>{{ section.settings.heading | escape }}</h2>
+  </div>
+
+  <ul class="collection-list__grid" role="list">
+    {%- for collection in section.settings.collections -%}
+      <li>
+        <a class="collection-tile" href="{{ collection.url }}">
+          <span class="collection-tile__media">
+            {%- assign tile_image = collection.featured_image | default: collection.products.first.featured_image -%}
+            {%- if tile_image -%}
+              {{ tile_image | image_url: width: 900 | image_tag: widths: '400, 600, 900', sizes: '(min-width: 750px) 33vw, 100vw', loading: 'lazy', alt: '' }}
+            {%- else -%}
+              {{ 'collection-1' | placeholder_svg_tag }}
+            {%- endif -%}
+          </span>
+          <span class="collection-tile__title h3">{{ collection.title | escape }}</span>
+          <span class="text-subtle">{{ 'collections.product_count' | t: count: collection.products_count }}</span>
+        </a>
+      </li>
+    {%- else -%}
+      {%- for i in (1..3) -%}
+        <li class="collection-tile">
+          <span class="collection-tile__media">{{ 'collection-1' | placeholder_svg_tag }}</span>
+          <span class="collection-tile__title h3">{{ 'collections.placeholder_title' | t }}</span>
+        </li>
+      {%- endfor -%}
+    {%- endfor -%}
+  </ul>
+</div>
+</div>
+
+{% stylesheet %}
+  .collection-list__grid {
+    display: grid;
+    gap: 2rem 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 750px) {
+    .collection-list__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .collection-tile {
+    display: grid;
+    gap: 0.5rem;
+    text-decoration: none;
+  }
+  .collection-tile__media {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--color-muted);
+    margin-bottom: 0.5rem;
+  }
+  .collection-tile__media img,
+  .collection-tile__media svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8%;
+    transition: transform 0.4s ease;
+  }
+  .collection-tile:hover .collection-tile__media img {
+    transform: scale(1.04);
+  }
+  .collection-tile:hover .collection-tile__title {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.collection_list",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "Shop by category" },
+    { "type": "collection_list", "id": "collections", "label": "t:labels.collections", "limit": 6 }
+  ],
+  "presets": [{ "name": "t:general.collection_list" }]
+}
+{% endschema %}
